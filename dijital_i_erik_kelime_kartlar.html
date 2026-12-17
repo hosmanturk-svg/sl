@@ -1,0 +1,2003 @@
+<!DOCTYPE html>
+<html lang="tr" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dijital İçerik Kelime Kartları — Akıllı Tahta Uygulaması</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 3D Kart Çevirme Animasyonu */
+        .perspective-1000 {
+            perspective: 1200px;
+        }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+        .rotate-y-180 {
+            transform: rotateY(180deg);
+        }
+
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar {
+            height: 8px;
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.35);
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(148, 163, 184, 0.55);
+        }
+
+        /* Dokunmatik Akıllı Tahta Seçim Engelleme */
+        .no-select {
+            user-select: none;
+            -webkit-user-select: none;
+        }
+    </style>
+</head>
+<body class="bg-slate-100 dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans min-h-screen flex flex-col transition-colors duration-300 no-select overflow-x-hidden">
+
+    <!-- Üst Kontrol Çubuğu (Akıllı Tahta Uyumlu) -->
+    <header class="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 sm:px-6 py-3 shadow-sm sticky top-0 z-30">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            
+            <!-- Logo ve Başlık -->
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-indigo-600 to-violet-600 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25">
+                    <i data-lucide="layers" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-extrabold tracking-tight leading-tight">Dijital İçerik Sözlüğü</h1>
+                    <p class="text-xs sm:text-sm text-slate-500 dark:text-slate-400 font-medium">Etkileşimli Kelime Kartları (100 Terim)</p>
+                </div>
+            </div>
+
+            <!-- Mod Değiştirici Sekmeler -->
+            <div class="flex items-center bg-slate-100 dark:bg-slate-800 p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <button id="btnModeStudy" onclick="switchMode('study')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all bg-indigo-600 text-white shadow-md">
+                    <i data-lucide="book-open" class="w-5 h-5"></i>
+                    <span>Kelime Kartları</span>
+                </button>
+                <button id="btnModeGame" onclick="switchMode('game')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white">
+                    <i data-lucide="trophy" class="w-5 h-5"></i>
+                    <span>Sınıf Yarışması</span>
+                </button>
+            </div>
+
+            <!-- Sağ Araç Butonları (Yazı Boyutu, Ses, Tema, Tam Ekran) -->
+            <div class="flex items-center gap-2">
+                <!-- Yazı Boyutu Küçült / Büyüt -->
+                <div class="hidden sm:flex items-center bg-slate-100 dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 p-1">
+                    <button onclick="changeFontScale(-1)" title="Yazıyı Küçült" class="px-2.5 py-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 font-black text-sm transition-all active:scale-95">A-</button>
+                    <button onclick="changeFontScale(1)" title="Yazıyı Büyüt" class="px-2.5 py-2 rounded-xl hover:bg-slate-200 dark:hover:bg-slate-700 font-black text-base transition-all active:scale-95">A+</button>
+                </div>
+
+                <!-- Ses Efektleri Aç/Kapat -->
+                <button id="btnSoundToggle" onclick="toggleSound()" title="Ses Efektlerini Aç/Kapat" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-all active:scale-95">
+                    <i id="iconSound" data-lucide="volume-2" class="w-6 h-6 text-emerald-500"></i>
+                </button>
+
+                <!-- Tema Değiştir -->
+                <button id="btnThemeToggle" onclick="toggleTheme()" title="Aydınlık / Koyu Tema" class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-all active:scale-95">
+                    <i id="iconTheme" data-lucide="sun" class="w-6 h-6 text-amber-400"></i>
+                </button>
+
+                <!-- Tam Ekran (Fullscreen API) -->
+                <button id="btnFullscreen" onclick="toggleFullscreen()" title="Tam Ekran (F11)" class="flex items-center gap-2 px-4 py-3 rounded-2xl bg-slate-900 dark:bg-slate-100 text-white dark:text-slate-900 hover:opacity-90 font-bold text-sm sm:text-base transition-all active:scale-95 shadow-sm">
+                    <i id="iconFullscreen" data-lucide="maximize" class="w-5 h-5"></i>
+                    <span class="hidden md:inline">Tam Ekran</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Bilgilendirme / Bildirim Mesaj Kutusu -->
+    <div id="toastBanner" class="fixed bottom-5 right-5 z-50 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+        <div class="bg-slate-900 dark:bg-white text-white dark:text-slate-900 px-5 py-3.5 rounded-2xl shadow-2xl border border-slate-700 dark:border-slate-200 flex items-center gap-3 font-semibold text-base">
+            <i data-lucide="info" class="w-5 h-5 text-indigo-400 dark:text-indigo-600 shrink-0"></i>
+            <span id="toastText">Bildirim mesajı</span>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MOD 1: KELİME KARTLARI (ÇALIŞMA MODU)                                 -->
+    <!-- ===================================================================== -->
+    <main id="viewStudy" class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col justify-between gap-4">
+        
+        <!-- Üst Filtre ve İlerleme Alanı -->
+        <div class="space-y-3">
+            <!-- Alfabetik Hızlı Atlama Çubuğu -->
+            <div class="bg-white dark:bg-slate-900 p-2.5 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm flex items-center gap-1.5 overflow-x-auto" id="alphabetBar">
+                <!-- JS ile doldurulacak -->
+            </div>
+
+            <!-- Arama Kutusu, İlerleme Çubuğu ve Sıralama Seçenekleri -->
+            <div class="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 px-4 py-3 rounded-2xl border border-slate-200 dark:border-slate-800">
+                <!-- Arama Kutusu -->
+                <div class="relative w-full sm:w-64">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input id="studySearchInput" type="text" oninput="handleSearchInput(this.value)" placeholder="Terim veya anlam ara..." class="w-full pl-10 pr-8 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all" />
+                    <button id="btnClearSearch" onclick="clearSearchInput()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-3 flex-1 min-w-[200px]">
+                    <span id="studyCounterBadge" class="px-3.5 py-1.5 rounded-xl bg-indigo-100 dark:bg-indigo-950 text-indigo-700 dark:text-indigo-300 font-extrabold text-sm sm:text-base whitespace-nowrap">
+                        Kart 1 / 100
+                    </span>
+                    <div class="w-full bg-slate-200 dark:bg-slate-800 h-3 rounded-full overflow-hidden">
+                        <div id="studyProgressBar" class="bg-gradient-to-r from-indigo-500 to-violet-500 h-full rounded-full transition-all duration-300" style="width: 1%;"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="resetStudyOrder()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition-all active:scale-95">
+                        <i data-lucide="arrow-down-a-z" class="w-4 h-4 text-indigo-500"></i>
+                        <span>A-Z Sıra</span>
+                    </button>
+                    <button onclick="shuffleStudyCards()" class="flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-sm font-bold transition-all active:scale-95">
+                        <i data-lucide="shuffle" class="w-4 h-4 text-violet-500"></i>
+                        <span>Karıştır</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 3D Etkileşimli Kelime Kartı -->
+        <div class="flex-1 flex items-center justify-center my-1">
+            <div class="w-full max-w-4xl perspective-1000">
+                <div id="studyCardInner" onclick="flipStudyCard()" class="relative w-full min-h-[370px] sm:min-h-[410px] cursor-pointer transform-style-3d">
+                    
+                    <!-- KART ÖN YÜZ (Yabancı Terim + Telaffuz) -->
+                    <div class="absolute inset-0 backface-hidden bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-10 flex flex-col justify-between">
+                        <div class="flex items-center justify-between">
+                            <span id="cardFrontLetter" class="px-3.5 h-12 rounded-2xl bg-indigo-600 text-white font-black text-lg sm:text-xl flex items-center justify-center shadow-md">
+                                #1 • A
+                            </span>
+                            <span class="px-4 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-bold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-1.5">
+                                <i data-lucide="rotate-cw" class="w-4 h-4 text-indigo-500"></i>
+                                Anlamı görmek için dokun
+                            </span>
+                        </div>
+
+                        <div class="text-center my-auto py-4 space-y-4">
+                            <div class="inline-block px-4 py-1 rounded-full bg-indigo-50 dark:bg-indigo-950/70 text-indigo-600 dark:text-indigo-400 text-sm sm:text-base font-bold tracking-wide">
+                                DİJİTAL TERİM
+                            </div>
+                            <h2 id="cardFrontTerm" class="text-4xl sm:text-6xl md:text-7xl font-black tracking-tight text-slate-900 dark:text-white break-words">
+                                Algorithm
+                            </h2>
+                            <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+                                <span id="cardFrontPronunciation" class="text-xl sm:text-2xl font-semibold italic text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800/80 px-5 py-2 rounded-2xl">
+                                    / el-gö-rit-ım /
+                                </span>
+                                <button type="button" onclick="event.stopPropagation(); speakCurrentTerm('study');" class="flex items-center gap-2.5 px-6 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-emerald-600/25 transition-all active:scale-95">
+                                    <i data-lucide="volume-2" class="w-6 h-6"></i>
+                                    <span>Telaffuzu Dinle</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-400 dark:text-slate-500 font-medium pt-2 border-t border-slate-100 dark:border-slate-800">
+                            <span>Kısayol: [Boşluk] Kartı Çevir • [S] Telaffuz</span>
+                            <span>[← / →] Önceki / Sonraki</span>
+                        </div>
+                    </div>
+
+                    <!-- KART ARKA YÜZ (Türkçe Karşılık + Açıklama) -->
+                    <div class="absolute inset-0 backface-hidden rotate-y-180 bg-gradient-to-br from-indigo-950 via-slate-900 to-slate-900 dark:from-indigo-950 dark:via-slate-900 dark:to-slate-950 text-white rounded-3xl border-2 border-indigo-500/50 shadow-2xl p-6 sm:p-10 flex flex-col justify-between">
+                        <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                            <div class="flex items-center gap-3">
+                                <span id="cardBackTermMini" class="text-lg sm:text-xl font-extrabold text-indigo-300">Algorithm</span>
+                                <button type="button" onclick="event.stopPropagation(); speakCurrentTerm('study');" class="p-2 rounded-xl bg-white/10 hover:bg-white/20 text-emerald-300 transition-all" title="Telaffuzu Dinle">
+                                    <i data-lucide="volume-2" class="w-5 h-5"></i>
+                                </button>
+                            </div>
+                            <span class="px-3.5 py-1 rounded-full bg-white/10 text-indigo-200 font-bold text-xs sm:text-sm flex items-center gap-1.5">
+                                <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                                Ön yüze dön
+                            </span>
+                        </div>
+
+                        <div class="my-auto space-y-6 py-4">
+                            <div>
+                                <span class="text-xs sm:text-sm font-bold uppercase tracking-widest text-emerald-400">Türkçe Karşılığı</span>
+                                <h3 id="cardBackTurkish" class="text-3xl sm:text-5xl font-black text-white mt-1.5 leading-tight">
+                                    Algoritma
+                                </h3>
+                            </div>
+
+                            <div class="bg-white/5 border border-white/10 rounded-2xl p-5 sm:p-6">
+                                <span class="text-xs font-bold uppercase tracking-wider text-indigo-300 block mb-2">Tanım ve Açıklama</span>
+                                <p id="cardBackDesc" class="text-lg sm:text-2xl text-slate-100 leading-relaxed font-medium">
+                                    Kullanıcı davranışlarına göre hangi içeriğin kime, ne zaman ve hangi sırada gösterileceğini belirleyen kural ve veri mekanizması.
+                                </p>
+                            </div>
+                        </div>
+
+                        <div class="text-right text-xs text-indigo-300/70 font-medium">
+                            Dijital İçerik Sözlüğü • Kart Seti
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Alt Gezinme Butonları -->
+        <div class="grid grid-cols-3 gap-3 sm:gap-5 max-w-4xl w-full mx-auto">
+            <button onclick="prevStudyCard()" class="flex items-center justify-center gap-2 sm:gap-3 py-4 sm:py-5 px-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border-2 border-slate-200 dark:border-slate-800 font-extrabold text-base sm:text-xl shadow-sm transition-all active:scale-95">
+                <i data-lucide="chevron-left" class="w-7 h-7 text-indigo-600 dark:text-indigo-400"></i>
+                <span>Önceki</span>
+            </button>
+
+            <button onclick="flipStudyCard()" class="flex items-center justify-center gap-2 sm:gap-3 py-4 sm:py-5 px-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold text-base sm:text-xl shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
+                <i data-lucide="repeat" class="w-6 h-6"></i>
+                <span>Kartı Çevir</span>
+            </button>
+
+            <button onclick="nextStudyCard()" class="flex items-center justify-center gap-2 sm:gap-3 py-4 sm:py-5 px-4 rounded-2xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border-2 border-slate-200 dark:border-slate-800 font-extrabold text-base sm:text-xl shadow-sm transition-all active:scale-95">
+                <span>Sonraki</span>
+                <i data-lucide="chevron-right" class="w-7 h-7 text-indigo-600 dark:text-indigo-400"></i>
+            </button>
+        </div>
+    </main>
+
+    <!-- ===================================================================== -->
+    <!-- MOD 2: SINIF YARIŞMASI (OYUN MODU)                                    -->
+    <!-- ===================================================================== -->
+    <main id="viewGame" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 sm:py-6 flex flex-col gap-5">
+        
+        <!-- Üst Yarışma Kontrol Paneli -->
+        <div class="bg-white dark:bg-slate-900 rounded-3xl border border-slate-200 dark:border-slate-800 p-4 sm:p-5 shadow-sm flex flex-wrap items-center justify-between gap-4">
+            
+            <!-- Takım Modu Seçimi (2, 3 veya 4 Takım) -->
+            <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-slate-500 dark:text-slate-400 mr-1">Takımlar:</span>
+                <button id="btnTeams2" onclick="setTeamCount(2)" class="px-3.5 py-2 rounded-xl font-extrabold text-sm sm:text-base bg-indigo-600 text-white shadow-sm transition-all">
+                    2 Takım
+                </button>
+                <button id="btnTeams3" onclick="setTeamCount(3)" class="px-3.5 py-2 rounded-xl font-extrabold text-sm sm:text-base bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+                    3 Takım
+                </button>
+                <button id="btnTeams4" onclick="setTeamCount(4)" class="px-3.5 py-2 rounded-xl font-extrabold text-sm sm:text-base bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">
+                    4 Takım
+                </button>
+                <button onclick="resetGameScores()" title="Puanları Sıfırla" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-600 dark:text-slate-300 hover:text-rose-600 transition-all ml-1">
+                    <i data-lucide="rotate-ccw" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Ayarlanabilir Geri Sayım Sayacı (30s / 45s / 60s) -->
+            <div class="flex flex-wrap items-center gap-2.5 bg-slate-100 dark:bg-slate-800 px-3.5 py-2 rounded-2xl border border-slate-200 dark:border-slate-700">
+                <div class="flex items-center gap-1 border-r border-slate-300 dark:border-slate-600 pr-2.5">
+                    <button id="btnDur30" onclick="setTimerDuration(30)" class="px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">30s</button>
+                    <button id="btnDur45" onclick="setTimerDuration(45)" class="px-2 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white">45s</button>
+                    <button id="btnDur60" onclick="setTimerDuration(60)" class="px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200">60s</button>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <i data-lucide="timer" class="w-5 h-5 text-amber-500"></i>
+                    <span id="timerDisplay" class="text-2xl sm:text-3xl font-black tabular-nums tracking-tight text-slate-900 dark:text-white">00:45</span>
+                </div>
+                <div class="flex items-center gap-1.5">
+                    <button id="btnTimerStartPause" onclick="toggleTimer()" class="px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm flex items-center gap-1.5 transition-all active:scale-95">
+                        <i id="iconTimerPlay" data-lucide="play" class="w-4 h-4"></i>
+                        <span id="textTimerPlay">Başlat</span>
+                    </button>
+                    <button onclick="resetTimer()" class="p-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 dark:hover:bg-slate-600 text-slate-700 dark:text-slate-200 transition-all" title="Süreyi Sıfırla">
+                        <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Rastgele Yeni Kart Çek -->
+            <button onclick="drawRandomGameCard()" class="flex items-center gap-2.5 px-5 py-3 rounded-2xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:opacity-95 text-white font-extrabold text-base sm:text-lg shadow-lg shadow-indigo-600/25 transition-all active:scale-95">
+                <i data-lucide="dices" class="w-6 h-6"></i>
+                <span>Rastgele Kart Çek</span>
+            </button>
+        </div>
+
+        <!-- Canlı Skor Tablosu (2, 3 veya 4 Takım) -->
+        <div id="scoreboardGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- JS ile dinamik oluşturulacak -->
+        </div>
+
+        <!-- Yarışma Kart Alanı -->
+        <div class="flex-1 bg-white dark:bg-slate-900 rounded-3xl border-2 border-slate-200 dark:border-slate-800 shadow-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
+            
+            <!-- Kart Üst Bilgi -->
+            <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-100 dark:border-slate-800 pb-4">
+                <div class="flex items-center gap-3">
+                    <span id="gameCardBadge" class="px-3.5 py-1.5 rounded-xl bg-violet-100 dark:bg-violet-950 text-violet-700 dark:text-violet-300 font-extrabold text-sm">
+                        YARIŞMA KARTI #001
+                    </span>
+                    <span id="gameActiveTeamLabel" class="px-3.5 py-1.5 rounded-xl bg-amber-100 dark:bg-amber-950/70 text-amber-800 dark:text-amber-300 font-bold text-sm">
+                        Sıra: 1. Takım
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="speakCurrentTerm('game')" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm sm:text-base transition-all active:scale-95">
+                        <i data-lucide="volume-2" class="w-5 h-5"></i>
+                        <span>Telaffuz Dinle</span>
+                    </button>
+                    <button id="btnRevealGameAnswer" onclick="toggleGameAnswer()" class="flex items-center gap-2 px-4 py-2.5 rounded-xl bg-slate-800 dark:bg-slate-700 hover:bg-slate-700 dark:hover:bg-slate-600 text-white font-bold text-sm sm:text-base transition-all active:scale-95">
+                        <i id="iconRevealAnswer" data-lucide="eye" class="w-5 h-5"></i>
+                        <span id="textRevealAnswer">Cevabı Göster</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Kart İçeriği -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center my-auto">
+                <!-- Sol: Yabancı Terim ve Okunuş -->
+                <div class="lg:col-span-6 text-center lg:text-left space-y-3 p-5 sm:p-7 rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200/70 dark:border-slate-700/70">
+                    <span class="text-xs font-extrabold uppercase tracking-widest text-indigo-600 dark:text-indigo-400">Hedef Terim</span>
+                    <h2 id="gameTerm" class="text-4xl sm:text-5xl md:text-6xl font-black text-slate-900 dark:text-white break-words">
+                        Algorithm
+                    </h2>
+                    <p id="gamePronunciation" class="text-xl sm:text-2xl italic font-semibold text-slate-500 dark:text-slate-400">
+                        / el-gö-rit-ım /
+                    </p>
+                </div>
+
+                <!-- Sağ: Cevap Alanı -->
+                <div class="lg:col-span-6">
+                    <!-- Gizli Durum Görünümü -->
+                    <div id="gameAnswerHidden" onclick="toggleGameAnswer()" class="cursor-pointer rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-700 p-8 text-center space-y-3 hover:border-indigo-500 transition-all">
+                        <div class="w-14 h-14 rounded-2xl bg-indigo-100 dark:bg-indigo-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mx-auto">
+                            <i data-lucide="help-circle" class="w-8 h-8"></i>
+                        </div>
+                        <h3 class="text-xl font-extrabold">Türkçe Karşılığı ve Açıklama Gizli</h3>
+                        <p class="text-sm sm:text-base text-slate-500 dark:text-slate-400">
+                            Öğrenciler tahmin ettikten sonra cevabı açmak için buraya veya <strong>"Cevabı Göster"</strong> butonuna tıklayın.
+                        </p>
+                    </div>
+
+                    <!-- Açık Durum Görünümü -->
+                    <div id="gameAnswerShown" class="hidden rounded-2xl bg-indigo-950 text-white p-6 sm:p-7 border border-indigo-500/40 space-y-4 shadow-lg">
+                        <div>
+                            <span class="text-xs font-bold uppercase tracking-widest text-emerald-400">Türkçe Karşılığı</span>
+                            <h3 id="gameTurkish" class="text-2xl sm:text-4xl font-black mt-1">Algoritma</h3>
+                        </div>
+                        <p id="gameDesc" class="text-base sm:text-lg text-slate-200 leading-relaxed">
+                            Kullanıcı davranışlarına göre hangi içeriğin kime, ne zaman ve hangi sırada gösterileceğini belirleyen kural ve veri mekanizması.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Yarışma Aksiyon Butonları (Doğru Bilindi / Pas) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                <button onclick="handleGamePass()" class="flex items-center justify-center gap-3 py-4 sm:py-5 px-6 rounded-2xl bg-rose-100 dark:bg-rose-950/70 hover:bg-rose-200 dark:hover:bg-rose-900/80 text-rose-700 dark:text-rose-300 border-2 border-rose-300 dark:border-rose-800 font-black text-lg sm:text-xl transition-all active:scale-95">
+                    <i data-lucide="x-circle" class="w-7 h-7"></i>
+                    <span>Pas / Yanlış (Sıradaki Kart)</span>
+                </button>
+
+                <button onclick="handleGameCorrect()" class="flex items-center justify-center gap-3 py-4 sm:py-5 px-6 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-lg sm:text-xl shadow-lg shadow-emerald-600/30 transition-all active:scale-95">
+                    <i data-lucide="check-circle-2" class="w-7 h-7"></i>
+                    <span>Doğru Bilindi (+10 Puan)</span>
+                </button>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. VERİ SETİ: DİJİTAL İÇERİK TERİMLERİ (100 TERİM - A'DAN Z'YE)
+        // =========================================================================
+        const VOCABULARY_DATA = [
+            {
+                id: 1,
+                letter: "A",
+                term: "AdSense / Ad Revenue",
+                pronunciation: "ed-sens / ed re-vı-nyu",
+                turkish: "Reklam Geliri",
+                description: "Web siteleri veya video kanallarında gösterilen reklamlardan içerik üreticisinin elde ettiği gelir modeli."
+            },
+            {
+                id: 2,
+                letter: "A",
+                term: "Affiliate Marketing",
+                pronunciation: "e-fi-li-eyt mar-kı-ting",
+                turkish: "Satış Ortaklığı",
+                description: "Bir ürün veya hizmetin özel bağlantı ile tanıtılması ve bu bağlantı üzerinden gerçekleşen satışlardan komisyon alınması."
+            },
+            {
+                id: 3,
+                letter: "A",
+                term: "AI Prompt",
+                pronunciation: "ey-ay prompt",
+                turkish: "Yapay Zekâ İstemi / Komutu",
+                description: "Üretken yapay zekâ araçlarından istenen metin, görsel veya kodu elde etmek için yazılan yönlendirici komut."
+            },
+            {
+                id: 4,
+                letter: "A",
+                term: "Algorithm",
+                pronunciation: "el-gö-rit-ım",
+                turkish: "Algoritma",
+                description: "Kullanıcı davranışlarına göre hangi içeriğin kime, ne zaman ve hangi sırada gösterileceğini belirleyen kural ve veri mekanizması."
+            },
+            {
+                id: 5,
+                letter: "A",
+                term: "Analytics",
+                pronunciation: "e-nı-li-tiks",
+                turkish: "Veri Analizi / İstatistikler",
+                description: "İçeriklerin izlenme süresi, tıklama oranı ve hedef kitle demografisi gibi performans verilerinin incelenmesi."
+            },
+            {
+                id: 6,
+                letter: "A",
+                term: "Archive",
+                pronunciation: "ar-kayv",
+                turkish: "Arşivleme",
+                description: "Eski gönderi veya hikayeleri tamamen silmeden profil görünümünden gizleyerek saklama işlemi."
+            },
+            {
+                id: 7,
+                letter: "A",
+                term: "Aspect Ratio",
+                pronunciation: "es-pekt rey-şo",
+                turkish: "En-Boy Oranı",
+                description: "Bir görsel veya videonun genişliğinin yüksekliğine oranı (örneğin dikey video için 9:16, yatay ekran için 16:9)."
+            },
+            {
+                id: 8,
+                letter: "A",
+                term: "Avatar",
+                pronunciation: "e-vı-tar",
+                turkish: "Profil Görseli / Sanal Karakter",
+                description: "Dijital platformlarda, oyunlarda veya topluluklarda kullanıcıyı temsil eden görsel ya da karakter."
+            },
+            {
+                id: 9,
+                letter: "B",
+                term: "Backlink",
+                pronunciation: "bek-link",
+                turkish: "Geri Bağlantı",
+                description: "Başka bir web sitesinden kendi web sitene veya içeriğine verilen yönlendirme bağlantısı."
+            },
+            {
+                id: 10,
+                letter: "B",
+                term: "Bandwidth",
+                pronunciation: "bend-vit",
+                turkish: "Bant Genişliği",
+                description: "İnternet bağlantısı üzerinden belirli bir sürede aktarılabilen maksimum veri miktarı."
+            },
+            {
+                id: 11,
+                letter: "B",
+                term: "Banner",
+                pronunciation: "be-nır",
+                turkish: "Afiş / Manşet Görseli",
+                description: "Web sitelerinin, kanalların veya sayfaların üst ve yan bölümlerinde yer alan geniş tanıtım veya duyuru alanı."
+            },
+            {
+                id: 12,
+                letter: "B",
+                term: "Benchmark",
+                pronunciation: "benç-mark",
+                turkish: "Kıyaslama / Referans Ölçütü",
+                description: "Kendi dijital performansını değerlendirmek için başarılı örnekleri veya sektör ortalamalarını referans alma."
+            },
+            {
+                id: 13,
+                letter: "B",
+                term: "Bio",
+                pronunciation: "bay-o",
+                turkish: "Profil Özeti / Kısa Tanıtım",
+                description: "Sosyal medya profillerinin üst kısmında yer alan, kişinin veya hesabın kimliğini özetleyen kısa metin."
+            },
+            {
+                id: 14,
+                letter: "B",
+                term: "Blog",
+                pronunciation: "blog",
+                turkish: "Web Günlüğü",
+                description: "Kişisel deneyimler, incelemeler veya bilgilendirici yazıların tarih sırasıyla yayınlandığı web sitesi."
+            },
+            {
+                id: 15,
+                letter: "B",
+                term: "Brand Awareness",
+                pronunciation: "brend e-ver-nıs",
+                turkish: "Marka / Proje Bilinirliği",
+                description: "Hedef kitlenin bir projeyi, kulübü veya markayı tanıma, hatırlama ve ayırt etme düzeyi."
+            },
+            {
+                id: 16,
+                letter: "B",
+                term: "B-Roll",
+                pronunciation: "bi-rol",
+                turkish: "Destekleyici Ara Görüntü",
+                description: "Ana konuşma veya anlatım videosunun üzerine yerleştirilen, konuyu görselleştiren yardımcı çekimler."
+            },
+            {
+                id: 17,
+                letter: "C",
+                term: "Call to Action (CTA)",
+                pronunciation: "kol tu ek-şın",
+                turkish: "Eylem Çağrısı",
+                description: "İzleyiciyi veya okuyucuyu 'Abone ol', 'Yorum yap' veya 'Bağlantıyı incele' gibi belirli bir adıma yönlendiren ifade."
+            },
+            {
+                id: 18,
+                letter: "C",
+                term: "Caption",
+                pronunciation: "kep-şın",
+                turkish: "Açıklama Metni / Altyazı",
+                description: "Görsel veya videonun altına yazılan bağlam kurucu metin ya da videodaki konuşmaların yazılı dökümü."
+            },
+            {
+                id: 19,
+                letter: "C",
+                term: "Carousel",
+                pronunciation: "ke-rı-sel",
+                turkish: "Kaydırmalı Gönderi",
+                description: "Tek bir paylaşımda yana kaydırılarak sırayla incelenen çoklu görsel veya video dizisi."
+            },
+            {
+                id: 20,
+                letter: "C",
+                term: "Clickbait",
+                pronunciation: "klik-beyt",
+                turkish: "Tık Tuzağı",
+                description: "Tıklama sayısını artırmak için abartılı, eksik veya yanıltıcı ifadeler kullanan başlık ve görsel stratejisi."
+            },
+            {
+                id: 21,
+                letter: "C",
+                term: "Click-Through Rate (CTR)",
+                pronunciation: "klik tru reyt",
+                turkish: "Tıklama Oranı",
+                description: "Bir içeriği veya bağlantıyı gören kişilerin yüzde kaçının üzerine tıkladığını gösteren başarı ölçütü."
+            },
+            {
+                id: 22,
+                letter: "C",
+                term: "Collaborate (Collab)",
+                pronunciation: "ko-le-bı-reyt / ko-leb",
+                turkish: "Ortak Paylaşım / İş Birliği",
+                description: "İki veya daha fazla içerik üreticisinin ortak hazırladığı gönderiyi aynı anda kendi profillerinde yayınlaması."
+            },
+            {
+                id: 23,
+                letter: "C",
+                term: "Content Creator",
+                pronunciation: "kon-tent kri-ey-tır",
+                turkish: "İçerik Üreticisi",
+                description: "Dijital mecralar için özgün video, metin, ses, grafik veya etkileşimli içerik tasarlayan kişi."
+            },
+            {
+                id: 24,
+                letter: "C",
+                term: "Cookie",
+                pronunciation: "ku-ki",
+                turkish: "Çerez (Tarayıcı Verisi)",
+                description: "Web sitelerinin oturum bilgilerini ve tercihleri hatırlamak için tarayıcıda sakladığı küçük veri dosyaları."
+            },
+            {
+                id: 25,
+                letter: "C",
+                term: "Copyright",
+                pronunciation: "ko-pi-rayt",
+                turkish: "Telif Hakkı",
+                description: "Bir eserin (müzik, video, metin, görsel) üreticisine ait olan yasal kullanım ve koruma hakkı."
+            },
+            {
+                id: 26,
+                letter: "C",
+                term: "Copywriting",
+                pronunciation: "ko-pi-ray-ting",
+                turkish: "İkna Edici Metin Yazarlığı",
+                description: "Okuyucunun dikkatini çekmek ve harekete geçmesini sağlamak amacıyla yazılan etkili tanıtım metni."
+            },
+            {
+                id: 27,
+                letter: "C",
+                term: "Cyberbullying",
+                pronunciation: "say-bır-bu-li-ing",
+                turkish: "Siber Zorbalık",
+                description: "Dijital araçlar ve sosyal medya üzerinden bir kişiye yönelik kasıtlı hakaret, tehdit veya dışlama davranışı."
+            },
+            {
+                id: 28,
+                letter: "D",
+                term: "Dark Mode",
+                pronunciation: "dark mod",
+                turkish: "Koyu Tema / Karanlık Mod",
+                description: "Ekran parlaklığını ve göz yorgunluğunu azaltmak için koyu arka plan üzerine açık renk metin kullanan arayüz."
+            },
+            {
+                id: 29,
+                letter: "D",
+                term: "Dashboard",
+                pronunciation: "deş-bord",
+                turkish: "Kontrol Paneli / Veri Ekranı",
+                description: "İzlenme, etkileşim, süre veya proje verilerinin grafik ve sayılarla tek ekranda toplandığı arayüz."
+            },
+            {
+                id: 30,
+                letter: "D",
+                term: "Deepfake",
+                pronunciation: "dip-feyk",
+                turkish: "Yapay Zekâlı Yüz/Ses Taklidi",
+                description: "Yapay zekâ teknolojisiyle bir kişinin yüzünün veya sesinin gerçeğe çok yakın biçimde taklit edilmesi."
+            },
+            {
+                id: 31,
+                letter: "D",
+                term: "Digital Footprint",
+                pronunciation: "di-ci-tıl fut-print",
+                turkish: "Dijital Ayak İzi",
+                description: "İnternette yapılan paylaşımlar, yorumlar, aramalar ve beğenilerle geride bırakılan kalıcı veri izi."
+            },
+            {
+                id: 32,
+                letter: "D",
+                term: "DM (Direct Message)",
+                pronunciation: "di-em (da-yrekt me-sıc)",
+                turkish: "Doğrudan Mesaj / Özel Mesaj",
+                description: "Herkese açık yorum alanı yerine doğrudan bir kişiye veya gruba gönderilen özel mesaj."
+            },
+            {
+                id: 33,
+                letter: "D",
+                term: "Draft",
+                pronunciation: "dreft",
+                turkish: "Taslak",
+                description: "Henüz yayınlanmamış, üzerinde düzenleme yapılmak üzere kaydedilmiş içerik."
+            },
+            {
+                id: 34,
+                letter: "E",
+                term: "Echo Chamber",
+                pronunciation: "e-ko çeym-bır",
+                turkish: "Yankı Odası",
+                description: "Algoritmalar nedeniyle kullanıcının yalnızca kendi görüşünü destekleyen içeriklerle karşılaşması durumu."
+            },
+            {
+                id: 35,
+                letter: "E",
+                term: "Engagement",
+                pronunciation: "en-geyç-mınt",
+                turkish: "Etkileşim",
+                description: "İzleyicilerin bir içerikle kurduğu aktif bağ; beğeni, yorum, kaydetme, paylaşma ve yanıt verme davranışları."
+            },
+            {
+                id: 36,
+                letter: "E",
+                term: "Evergreen Content",
+                pronunciation: "e-vır-grin kon-tent",
+                turkish: "Her Zaman Geçerli İçerik",
+                description: "Güncelliğini yitirmeyen, yayınlandıktan aylar veya yıllar sonra bile aratılan kalıcı içerik."
+            },
+            {
+                id: 37,
+                letter: "F",
+                term: "Fact-Checking",
+                pronunciation: "fekt çe-king",
+                turkish: "Bilgi Doğrulama / Teyit",
+                description: "Dijital ortamda yayılan haber, görsel veya iddiaların güvenilir kaynaklardan doğruluğunu araştırma süreci."
+            },
+            {
+                id: 38,
+                letter: "F",
+                term: "FAQ",
+                pronunciation: "ef-ey-kyu",
+                turkish: "Sıkça Sorulan Sorular (SSS)",
+                description: "Kullanıcıların en çok merak ettiği soruların ve net yanıtlarının bir arada sunulduğu bilgi bölümü."
+            },
+            {
+                id: 39,
+                letter: "F",
+                term: "Feed",
+                pronunciation: "fid",
+                turkish: "İçerik Akışı",
+                description: "Kullanıcının takip ettiği hesapların ve sistemin önerdiği paylaşımların sıralandığı ana akış ekranı."
+            },
+            {
+                id: 40,
+                letter: "F",
+                term: "Feedback",
+                pronunciation: "fid-bek",
+                turkish: "Geri Bildirim",
+                description: "Bir tasarım, video, sunum veya metin hakkında iyileştirme amacıyla verilen yapıcı değerlendirme."
+            },
+            {
+                id: 41,
+                letter: "F",
+                term: "Filter Bubble",
+                pronunciation: "fil-tır ba-bıl",
+                turkish: "Filtre Balonu",
+                description: "Kişiselleştirilmiş algoritmaların kullanıcıyı farklı fikirlerden izole ederek dar bir bilgi alanına hapsetmesi."
+            },
+            {
+                id: 42,
+                letter: "F",
+                term: "Font",
+                pronunciation: "font",
+                turkish: "Yazı Tipi",
+                description: "Dijital metinlerdeki harf, rakam ve simgelerin okunabilirlik ve estetik açıdan tasarım biçimi."
+            },
+            {
+                id: 43,
+                letter: "F",
+                term: "Freemium",
+                pronunciation: "fri-mi-yım",
+                turkish: "Ücretsiz Temel Kullanım",
+                description: "Temel özelliklerin ücretsiz sunulduğu, gelişmiş araçlar için abonelik istenen yazılım modeli."
+            },
+            {
+                id: 44,
+                letter: "G",
+                term: "Gamification",
+                pronunciation: "gey-mi-fi-key-şın",
+                turkish: "Oyunlaştırma",
+                description: "Puan, rozet, seviye ve liderlik tablosu gibi oyun ögelerinin eğitim veya uygulamalara entegre edilmesi."
+            },
+            {
+                id: 45,
+                letter: "G",
+                term: "Giveaway",
+                pronunciation: "giv-ı-vey",
+                turkish: "Çekiliş / Hediye Etkinliği",
+                description: "Belirli katılım adımlarını tamamlayan kişiler arasından rastgele kazanan belirlenen tanıtım etkinliği."
+            },
+            {
+                id: 46,
+                letter: "G",
+                term: "Green Screen",
+                pronunciation: "grin skrin",
+                turkish: "Yeşil Perde (Chroma Key)",
+                description: "Video kurgusunda arka planı silip yerine başka bir görüntü veya sunum yerleştirmek için kullanılan düz yeşil fon."
+            },
+            {
+                id: 47,
+                letter: "H",
+                term: "Hashtag",
+                pronunciation: "heş-teg (#)",
+                turkish: "Konu Etiketi",
+                description: "İçerikleri ortak bir konu, kampanya veya etkinlik altında gruplamak için '#' simgesiyle oluşturulan etiket."
+            },
+            {
+                id: 48,
+                letter: "H",
+                term: "Hook",
+                pronunciation: "huk",
+                turkish: "Kanca (İlk 3 Saniye Girişi)",
+                description: "Videonun veya yazının en başında izleyicinin kaydırmayı bırakmasını sağlayan çarpıcı giriş cümlesi veya sahnesi."
+            },
+            {
+                id: 49,
+                letter: "I",
+                term: "Impression",
+                pronunciation: "im-pre-şın",
+                turkish: "Gösterim",
+                description: "İçeriğin kullanıcı ekranlarında toplam görünme sayısı (aynı kullanıcı birden fazla kez görebilir)."
+            },
+            {
+                id: 50,
+                letter: "I",
+                term: "Influencer",
+                pronunciation: "in-flu-ın-sır",
+                turkish: "Etkileyici / Kanaat Önderi",
+                description: "Dijital platformlarda güvenilirliği veya görünürlüğü sayesinde takipçilerinin karar ve tutumlarını etkileyebilen kişi."
+            },
+            {
+                id: 51,
+                letter: "I",
+                term: "Infographic",
+                pronunciation: "in-fo-gre-fik",
+                turkish: "Bilgi Grafiği",
+                description: "İstatistik, süreç veya karmaşık bilgileri grafik, şema ve kısa metinlerle anlaşılır kılan görsel anlatım."
+            },
+            {
+                id: 52,
+                letter: "J",
+                term: "Jump Cut",
+                pronunciation: "camp kat",
+                turkish: "Sıçramalı Kesme (Kurgu)",
+                description: "Videodaki duraksamaları ve nefes boşluklarını keserek konuşmayı daha akıcı ve dinamik hale getiren kurgu tekniği."
+            },
+            {
+                id: 53,
+                letter: "K",
+                term: "Keyword",
+                pronunciation: "ki-vörd",
+                turkish: "Anahtar Kelime",
+                description: "İçeriğin ana konusunu özetleyen ve arama motorlarında bulunmasını sağlayan temel kelime veya kelime grubu."
+            },
+            {
+                id: 54,
+                letter: "K",
+                term: "KPI",
+                pronunciation: "key-pi-ay",
+                turkish: "Temel Performans Göstergesi",
+                description: "Bir dijital projenin veya kampanyanın hedefine ulaşıp ulaşmadığını ölçen somut başarı kriteri."
+            },
+            {
+                id: 55,
+                letter: "L",
+                term: "Landing Page",
+                pronunciation: "len-ding peyc",
+                turkish: "Açılış / Varış Sayfası",
+                description: "Kullanıcının bir bağlantıya veya karekoda tıkladığında doğrudan ulaştığı tek amaçlı web sayfası."
+            },
+            {
+                id: 56,
+                letter: "L",
+                term: "Layout",
+                pronunciation: "ley-avt",
+                turkish: "Sayfa Düzeni / Yerleşim Planı",
+                description: "Metin, görsel, başlık ve boşlukların tasarım alanı içindeki hizalama ve yerleşim kurgusu."
+            },
+            {
+                id: 57,
+                letter: "L",
+                term: "Live Stream",
+                pronunciation: "layv strim",
+                turkish: "Canlı Yayın",
+                description: "İzleyicilerle anlık soru-cevap ve etkileşim kurulabilen, internet üzerinden eş zamanlı yayın."
+            },
+            {
+                id: 58,
+                letter: "M",
+                term: "Meme",
+                pronunciation: "mim",
+                turkish: "İnternet Mizah Görseli",
+                description: "Kültürel bir durumu veya ortak bir duyguyu esprili bir görsel ve kısa metinle hızla yayan dijital içerik."
+            },
+            {
+                id: 59,
+                letter: "M",
+                term: "Mention",
+                pronunciation: "men-şın (@)",
+                turkish: "Bahsetme / Etiketleme",
+                description: "Yorum veya paylaşımda '@' işaretiyle bir hesabı doğrudan anarak bildirim gitmesini sağlama."
+            },
+            {
+                id: 60,
+                letter: "M",
+                term: "Metadata",
+                pronunciation: "me-ta-dey-ta",
+                turkish: "Üst Veri",
+                description: "Bir dosyanın veya içeriğin oluşturulma tarihi, boyutu, etiketi ve yazarı gibi tanımlayıcı arka plan bilgileri."
+            },
+            {
+                id: 61,
+                letter: "M",
+                term: "Micro-Influencer",
+                pronunciation: "mayk-ro in-flu-ın-sır",
+                turkish: "Mikro Etkileyici",
+                description: "Belirli bir alanda 1.000 ile 50.000 arası takipçiye sahip, kitlesiyle yüksek güven bağı kuran içerik üreticisi."
+            },
+            {
+                id: 62,
+                letter: "M",
+                term: "Mockup",
+                pronunciation: "mok-ap",
+                turkish: "Tasarım Maketi / Gerçekçi Önizleme",
+                description: "Hazırlanan bir arayüz, logo veya afişin telefon ekranı, kitap kapağı ya da tişört üzerindeki sunum hali."
+            },
+            {
+                id: 63,
+                letter: "M",
+                term: "Monetization",
+                pronunciation: "ma-nı-tay-zey-şın",
+                turkish: "Gelire Dönüştürme",
+                description: "Üretilen dijital içeriklerden reklam, abonelik veya sponsorluk yoluyla kazanç elde etme süreci."
+            },
+            {
+                id: 64,
+                letter: "M",
+                term: "Mute",
+                pronunciation: "myut",
+                turkish: "Sessize Alma",
+                description: "Bir hesabın veya kanalın paylaşımlarını ya da bildirimlerini takipten çıkmadan görünmez veya sessiz hale getirme."
+            },
+            {
+                id: 65,
+                letter: "N",
+                term: "Netiquette",
+                pronunciation: "ne-ti-ket",
+                turkish: "İnternet Görgü Kuralları",
+                description: "Çevrimiçi iletişimde saygılı, yapıcı ve etik davranmayı tanımlayan dijital nezaket kuralları."
+            },
+            {
+                id: 66,
+                letter: "N",
+                term: "Newsletter",
+                pronunciation: "nyuz-le-tır",
+                turkish: "Dijital Bülten",
+                description: "Belirli aralıklarla abonelere e-posta veya platform üzerinden gönderilen özet bilgi ve haber bülteni."
+            },
+            {
+                id: 67,
+                letter: "N",
+                term: "Niche",
+                pronunciation: "niş",
+                turkish: "Niş / Özelleşmiş Alan",
+                description: "Herkese hitap etmeye çalışmak yerine belirli, dar ve derinlikli bir ilgi alanına odaklanma."
+            },
+            {
+                id: 68,
+                letter: "O",
+                term: "Onboarding",
+                pronunciation: "on-bor-ding",
+                turkish: "Kullanıcı Karşılama Süreci",
+                description: "Yeni bir kullanıcıya uygulamanın veya platformun nasıl çalıştığını adım adım tanıtan başlangıç rehberi."
+            },
+            {
+                id: 69,
+                letter: "O",
+                term: "Organic",
+                pronunciation: "or-ge-nik",
+                turkish: "Organik / Reklamsız",
+                description: "Ücretli tanıtım veya reklam desteği olmadan, içeriğin kendi kalitesi ve paylaşımıyla elde edilen erişim."
+            },
+            {
+                id: 70,
+                letter: "P",
+                term: "Paywall",
+                pronunciation: "pey-vol",
+                turkish: "Ödeme Duvarı",
+                description: "Bir dijital yayındaki özel makale veya içeriklere erişmek için abonelik gerektiren sistem."
+            },
+            {
+                id: 71,
+                letter: "P",
+                term: "Phishing",
+                pronunciation: "fi-şing",
+                turkish: "Oltalama Saldırısı",
+                description: "Sahte e-posta veya bağlantılarla kullanıcıların şifre ve kişisel bilgilerini ele geçirmeye çalışan dolandırıcılık yöntemi."
+            },
+            {
+                id: 72,
+                letter: "P",
+                term: "Pin",
+                pronunciation: "pin",
+                turkish: "Sabitleme",
+                description: "En önemli duyuru, gönderi veya yorumu profilin ya da listenin en üstünde kalıcı tutma."
+            },
+            {
+                id: 73,
+                letter: "P",
+                term: "Podcast",
+                pronunciation: "pod-kest",
+                turkish: "Dijital Sesli Yayın",
+                description: "Belirli temalar etrafında hazırlanan, istenildiğinde dinlenebilen bölüm bazlı ses programı."
+            },
+            {
+                id: 74,
+                letter: "P",
+                term: "Post",
+                pronunciation: "post",
+                turkish: "Gönderi",
+                description: "Dijital platformda yayınlanan temel metin, görsel veya video paylaşımı."
+            },
+            {
+                id: 75,
+                letter: "P",
+                term: "POV (Point of View)",
+                pronunciation: "pi-o-vi (poynt ov vyu)",
+                turkish: "Bakış Açısı",
+                description: "İzleyiciyi doğrudan belirli bir karakterin veya durumun gözünden olaya dahil eden anlatım biçimi."
+            },
+            {
+                id: 76,
+                letter: "Q",
+                term: "QR Code",
+                pronunciation: "kyu-ar kod",
+                turkish: "Karekod",
+                description: "Kamera ile okutularak kullanıcıyı hızlıca bir web sayfasına, forma veya dosyaya yönlendiren iki boyutlu barkod."
+            },
+            {
+                id: 77,
+                letter: "R",
+                term: "Reach",
+                pronunciation: "riç",
+                turkish: "Erişim (Tekil Kişi)",
+                description: "Bir içeriği gören birbirinden farklı kullanıcıların toplam sayısı."
+            },
+            {
+                id: 78,
+                letter: "R",
+                term: "Reels / Shorts",
+                pronunciation: "rils / şorts",
+                turkish: "Dikey Kısa Video",
+                description: "Hızlı ritimli, dikey formatta hazırlanan ve akışta hızla tüketilen kısa video türü."
+            },
+            {
+                id: 79,
+                letter: "R",
+                term: "Render",
+                pronunciation: "ren-dır",
+                turkish: "Video İşleme / Dışa Aktarma",
+                description: "Kurgusu tamamlanan video, ses ve efekt katmanlarının tek bir izlenebilir video dosyasına dönüştürülmesi."
+            },
+            {
+                id: 80,
+                letter: "R",
+                term: "Repost",
+                pronunciation: "ri-post",
+                turkish: "Yeniden Paylaşım",
+                description: "Başka bir üreticinin içeriğini kendi hesabında veya akışında tekrar yayınlama."
+            },
+            {
+                id: 81,
+                letter: "R",
+                term: "Retention Rate",
+                pronunciation: "ri-ten-şın reyt",
+                turkish: "İzleyici Tutma Oranı",
+                description: "İzleyicilerin bir videoyu ortalama yüzde kaçına kadar izlemeye devam ettiğini gösteren metrik."
+            },
+            {
+                id: 82,
+                letter: "R",
+                term: "Royalty-Free",
+                pronunciation: "ro-yıl-ti fri",
+                turkish: "Telifsiz / Lisans Ücretsiz",
+                description: "Belirli kullanım koşulları çerçevesinde ek telif ücreti ödemeden projelerde kullanılabilen müzik veya görsel."
+            },
+            {
+                id: 83,
+                letter: "S",
+                term: "SEO",
+                pronunciation: "es-i-o",
+                turkish: "Arama Motoru Optimizasyonu",
+                description: "İçerik başlıklarını, anahtar kelimelerini ve yapısını arama motorlarında kolay bulunacak biçimde düzenleme."
+            },
+            {
+                id: 84,
+                letter: "S",
+                term: "Shadowban",
+                pronunciation: "şe-do-ben",
+                turkish: "Gölge Engelleme",
+                description: "Hesap kapatılmadan veya açık bildirim verilmeden paylaşımların görünürlüğünün düşürülmesi."
+            },
+            {
+                id: 85,
+                letter: "S",
+                term: "Spam",
+                pronunciation: "spem",
+                turkish: "İstenmeyen / Tekrarlı İleti",
+                description: "Kullanıcıların isteği dışında toplu ve tekrarlı biçimde gönderilen reklam veya alakasız mesajlar."
+            },
+            {
+                id: 86,
+                letter: "S",
+                term: "Spoiler",
+                pronunciation: "spoy-lır",
+                turkish: "Sürprizbozan",
+                description: "Henüz izlememiş veya okumamış kişinin keşif ve merak duygusunu bozacak kritik olay detayı."
+            },
+            {
+                id: 87,
+                letter: "S",
+                term: "Story",
+                pronunciation: "sto-ri",
+                turkish: "Hikâye (Geçici Paylaşım)",
+                description: "Belirli bir süre (genellikle 24 saat) yayında kalan, anket veya soru çıkartmalarıyla etkileşim alınabilen format."
+            },
+            {
+                id: 88,
+                letter: "S",
+                term: "Storytelling",
+                pronunciation: "sto-ri-te-ling",
+                turkish: "Hikâye Anlatıcılığı",
+                description: "Bilgiyi kuru maddeler yerine başı, gelişmesi ve sonucu olan akıcı bir kurguyla aktarma sanatı."
+            },
+            {
+                id: 89,
+                letter: "T",
+                term: "Teaser",
+                pronunciation: "ti-zır",
+                turkish: "Merak Uyandırıcı Ön Tanıtım",
+                description: "Yakında yayınlanacak bir proje veya videonun tamamını göstermeden ipucu veren çok kısa tanıtım kesiti."
+            },
+            {
+                id: 90,
+                letter: "T",
+                term: "Template",
+                pronunciation: "tem-pleyt",
+                turkish: "Şablon",
+                description: "Tutarlı bir görünüm sağlamak için üzerine yeni içerik girilerek kullanılan hazır tasarım iskeleti."
+            },
+            {
+                id: 91,
+                letter: "T",
+                term: "Thread",
+                pronunciation: "tred",
+                turkish: "Zincir Paylaşım / Flood",
+                description: "Tek bir kısa mesaja sığmayan düşünceyi veya analizi numaralı veya bağlantılı gönderilerle sürdürme."
+            },
+            {
+                id: 92,
+                letter: "T",
+                term: "Thumbnail",
+                pronunciation: "tam-neyl",
+                turkish: "Video Kapağı / Küçük Resim",
+                description: "Videonun başında görünen, konuyu netleştiren ve tıklama kararını etkileyen önizleme görseli."
+            },
+            {
+                id: 93,
+                letter: "T",
+                term: "Trend",
+                pronunciation: "trend",
+                turkish: "Gündem / Eğilim",
+                description: "Belirli bir dönemde çok sayıda kişinin kullandığı ses, biçim, konu veya akım."
+            },
+            {
+                id: 94,
+                letter: "U",
+                term: "UGC",
+                pronunciation: "yu-ci-si",
+                turkish: "Kullanıcı Üretimi İçerik",
+                description: "Reklam ajansları yerine doğrudan kullanıcıların kendi deneyimlerinden ürettiği video, yorum veya görseller."
+            },
+            {
+                id: 95,
+                letter: "U",
+                term: "UI (User Interface)",
+                pronunciation: "yu-ay (yu-zır in-tır-feys)",
+                turkish: "Kullanıcı Arayüzü",
+                description: "Dijital bir ürünün ekranda görünen buton, menü, ikon ve form gibi görsel kontrol elemanları."
+            },
+            {
+                id: 96,
+                letter: "U",
+                term: "UX (User Experience)",
+                pronunciation: "yu-eks (yu-zır eks-pi-ri-yıns)",
+                turkish: "Kullanıcı Deneyimi",
+                description: "Bir dijital ürünü veya içeriği kullanırken yaşanan genel kolaylık, erişilebilirlik ve tatmin düzeyi."
+            },
+            {
+                id: 97,
+                letter: "V",
+                term: "Viral",
+                pronunciation: "vay-rıl",
+                turkish: "Hızla Yayılan",
+                description: "Kısa sürede yoğun paylaşım ve etkileşim alarak çok geniş kitlelere ulaşan içerik."
+            },
+            {
+                id: 98,
+                letter: "V",
+                term: "Vlog",
+                pronunciation: "vlog / vi-log",
+                turkish: "Video Günlük",
+                description: "Bir sürecin, yolculuğun veya günün kamera karşısında anlatıldığı günlük video formatı."
+            },
+            {
+                id: 99,
+                letter: "W",
+                term: "Watermark",
+                pronunciation: "vo-tır-mark",
+                turkish: "Filigran / Görsel İmza",
+                description: "İçeriğin izinsiz kopyalanmasını önlemek veya kaynağını belirtmek için üzerine eklenen yarı saydam logo veya isim."
+            },
+            {
+                id: 100,
+                letter: "W",
+                term: "Webinar",
+                pronunciation: "ve-bi-nar",
+                turkish: "Çevrimiçi Seminer",
+                description: "İnternet üzerinden canlı gerçekleştirilen, sunum ve soru-cevap içeren etkileşimli eğitim semineri."
+            }
+        ];
+
+        // =========================================================================
+        // 2. WEB AUDIO API SES MOTORU (SENTETİK SES EFEKTLERİ)
+        // =========================================================================
+        const SoundEngine = {
+            ctx: null,
+            enabled: true,
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    if (AudioContext) {
+                        this.ctx = new AudioContext();
+                    }
+                }
+                if (this.ctx && this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+
+            playClick() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+                    gain.gain.setValueAtTime(0.12, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.055);
+                } catch (e) {}
+            },
+
+            playFlip() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(240, now);
+                    osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+                    gain.gain.setValueAtTime(0.16, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.16);
+                } catch (e) {}
+            },
+
+            playCorrect() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const notes = [523.25, 659.25, 783.99, 1046.50];
+                    notes.forEach((freq, idx) => {
+                        const now = this.ctx.currentTime + idx * 0.08;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'triangle';
+                        osc.frequency.setValueAtTime(freq, now);
+                        gain.gain.setValueAtTime(0.2, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.3);
+                    });
+                    this.playApplauseBurst();
+                } catch (e) {}
+            },
+
+            playApplauseBurst() {
+                if (!this.enabled || !this.ctx) return;
+                try {
+                    const duration = 0.55;
+                    const bufferSize = this.ctx.sampleRate * duration;
+                    const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        const mod = Math.sin(i / 450) * 0.5 + 0.5;
+                        data[i] = (Math.random() * 2 - 1) * mod;
+                    }
+                    const noise = this.ctx.createBufferSource();
+                    noise.buffer = buffer;
+
+                    const filter = this.ctx.createBiquadFilter();
+                    filter.type = 'bandpass';
+                    filter.frequency.value = 1400;
+                    filter.Q.value = 0.8;
+
+                    const gain = this.ctx.createGain();
+                    const now = this.ctx.currentTime;
+                    gain.gain.setValueAtTime(0.01, now);
+                    gain.gain.linearRampToValueAtTime(0.14, now + 0.12);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+
+                    noise.connect(filter);
+                    filter.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    noise.start(now);
+                } catch (e) {}
+            },
+
+            playWrong() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(220, now);
+                    osc.frequency.linearRampToValueAtTime(140, now + 0.25);
+                    gain.gain.setValueAtTime(0.15, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                } catch (e) {}
+            },
+
+            playTick(isUrgent = false) {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    const now = this.ctx.currentTime;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(isUrgent ? 880 : 600, now);
+                    gain.gain.setValueAtTime(0.1, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.065);
+                } catch (e) {}
+            },
+
+            playTimeUp() {
+                if (!this.enabled) return;
+                try {
+                    this.init();
+                    [0, 0.18, 0.36].forEach(offset => {
+                        const now = this.ctx.currentTime + offset;
+                        const osc = this.ctx.createOscillator();
+                        const gain = this.ctx.createGain();
+                        osc.type = 'square';
+                        osc.frequency.setValueAtTime(440, now);
+                        gain.gain.setValueAtTime(0.16, now);
+                        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+                        osc.connect(gain);
+                        gain.connect(this.ctx.destination);
+                        osc.start(now);
+                        osc.stop(now + 0.15);
+                    });
+                } catch (e) {}
+            }
+        };
+
+        // =========================================================================
+        // 3. WEB SPEECH API (İNGİLİZCE SESLİ TELAFFUZ MOTORU)
+        // =========================================================================
+        function speakEnglishTerm(rawTerm) {
+            if (!('speechSynthesis' in window)) {
+                showToast("Tarayıcınız sesli telaffuz özelliğini desteklemiyor.");
+                return;
+            }
+            try {
+                window.speechSynthesis.cancel();
+                let textToSpeak = rawTerm.replace('/', ' or ').replace(/\(.*?\)/g, '').trim();
+                if (rawTerm.startsWith('DM')) textToSpeak = 'D M, Direct Message';
+                if (rawTerm.startsWith('POV')) textToSpeak = 'P O V, Point of View';
+                if (rawTerm === 'SEO') textToSpeak = 'S E O';
+                if (rawTerm === 'UGC') textToSpeak = 'U G C';
+                if (rawTerm.startsWith('UI')) textToSpeak = 'U I, User Interface';
+                if (rawTerm.startsWith('UX')) textToSpeak = 'U X, User Experience';
+                if (rawTerm === 'FAQ') textToSpeak = 'F A Q, Frequently Asked Questions';
+                if (rawTerm === 'KPI') textToSpeak = 'K P I';
+                if (rawTerm === 'AI Prompt') textToSpeak = 'A I Prompt';
+                if (rawTerm === 'QR Code') textToSpeak = 'Q R Code';
+
+                const utterance = new SpeechSynthesisUtterance(textToSpeak);
+                utterance.lang = 'en-US';
+                utterance.rate = 0.88;
+                utterance.pitch = 1.0;
+
+                const voices = window.speechSynthesis.getVoices();
+                const enVoice = voices.find(v => v.lang.includes('en-US') && v.name.includes('Google')) 
+                             || voices.find(v => v.lang.includes('en-US')) 
+                             || voices.find(v => v.lang.includes('en-GB'))
+                             || voices.find(v => v.lang.startsWith('en'));
+                if (enVoice) utterance.voice = enVoice;
+
+                window.speechSynthesis.speak(utterance);
+            } catch (err) {
+                showToast("Sesli okuma başlatılamadı.");
+            }
+        }
+
+        // =========================================================================
+        // 4. UYGULAMA DURUMU (STATE)
+        // =========================================================================
+        let currentMode = 'study';
+        let studyCards = [...VOCABULARY_DATA];
+        let studyIndex = 0;
+        let isCardFlipped = false;
+        let selectedLetter = 'ALL';
+        let searchQuery = '';
+        let fontScaleLevel = 0;
+
+        // Yarışma (Oyun) Durumu
+        let teamCount = 2;
+        let teams = [
+            { name: "1. Takım", score: 0, color: "indigo" },
+            { name: "2. Takım", score: 0, color: "emerald" },
+            { name: "3. Takım", score: 0, color: "amber" },
+            { name: "4. Takım", score: 0, color: "rose" }
+        ];
+        let activeTeamIndex = 0;
+        let currentGameCard = VOCABULARY_DATA[0];
+        let usedGameCardIds = new Set([1]);
+        let isGameAnswerRevealed = false;
+
+        // Zamanlayıcı (30s / 45s / 60s)
+        let defaultTimerDuration = 45;
+        let timerSeconds = 45;
+        let timerInterval = null;
+        let isTimerRunning = false;
+
+        // =========================================================================
+        // 5. BAŞLATMA VE ARAYÜZ GÜNCELLEME FONKSİYONLARI
+        // =========================================================================
+        window.onload = function () {
+            lucide.createIcons();
+            buildAlphabetBar();
+            renderStudyCard();
+            renderScoreboard();
+            drawRandomGameCard(true);
+            
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+
+            document.addEventListener('keydown', (e) => {
+                if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
+
+                if (e.code === 'KeyS') {
+                    e.preventDefault();
+                    speakCurrentTerm(currentMode);
+                    return;
+                }
+
+                if (currentMode === 'study') {
+                    if (e.code === 'ArrowRight') {
+                        e.preventDefault();
+                        nextStudyCard();
+                    } else if (e.code === 'ArrowLeft') {
+                        e.preventDefault();
+                        prevStudyCard();
+                    } else if (e.code === 'Space') {
+                        e.preventDefault();
+                        flipStudyCard();
+                    }
+                }
+            });
+
+            document.addEventListener('fullscreenchange', updateFullscreenIcon);
+        };
+
+        // Akıllı Tahta Yazı Boyutu Ölçekleme
+        function changeFontScale(delta) {
+            SoundEngine.playClick();
+            fontScaleLevel = Math.max(-1, Math.min(2, fontScaleLevel + delta));
+            const sizes = { '-1': '14px', '0': '16px', '1': '18px', '2': '20px' };
+            document.documentElement.style.fontSize = sizes[String(fontScaleLevel)];
+            showToast(`Yazı boyutu güncellendi (${sizes[String(fontScaleLevel)]})`);
+        }
+
+        // Bildirim Toast Mesajı
+        let toastTimeout = null;
+        function showToast(msg) {
+            const banner = document.getElementById('toastBanner');
+            const text = document.getElementById('toastText');
+            text.textContent = msg;
+            banner.classList.remove('translate-y-24', 'opacity-0');
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                banner.classList.add('translate-y-24', 'opacity-0');
+            }, 2600);
+        }
+
+        // Mod Geçişi
+        function switchMode(mode) {
+            SoundEngine.playClick();
+            currentMode = mode;
+            const viewStudy = document.getElementById('viewStudy');
+            const viewGame = document.getElementById('viewGame');
+            const btnStudy = document.getElementById('btnModeStudy');
+            const btnGame = document.getElementById('btnModeGame');
+
+            if (mode === 'study') {
+                viewStudy.classList.remove('hidden');
+                viewGame.classList.add('hidden');
+                btnStudy.className = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all bg-indigo-600 text-white shadow-md";
+                btnGame.className = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+                pauseTimer();
+            } else {
+                viewStudy.classList.add('hidden');
+                viewGame.classList.remove('hidden');
+                btnGame.className = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all bg-indigo-600 text-white shadow-md";
+                btnStudy.className = "flex items-center gap-2 px-4 py-2.5 rounded-xl text-sm sm:text-base font-bold transition-all text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white";
+            }
+            lucide.createIcons();
+        }
+
+        // Ses Efektleri Aç / Kapat
+        function toggleSound() {
+            SoundEngine.enabled = !SoundEngine.enabled;
+            const icon = document.getElementById('iconSound');
+            if (SoundEngine.enabled) {
+                SoundEngine.playClick();
+                icon.setAttribute('data-lucide', 'volume-2');
+                icon.className = 'w-6 h-6 text-emerald-500';
+                showToast("Ses efektleri açıldı");
+            } else {
+                icon.setAttribute('data-lucide', 'volume-x');
+                icon.className = 'w-6 h-6 text-rose-500';
+                showToast("Ses efektleri kapatıldı");
+            }
+            lucide.createIcons();
+        }
+
+        // Aydınlık / Koyu Tema Geçişi
+        function toggleTheme() {
+            SoundEngine.playClick();
+            const html = document.documentElement;
+            const icon = document.getElementById('iconTheme');
+            if (html.classList.contains('dark')) {
+                html.classList.remove('dark');
+                icon.setAttribute('data-lucide', 'moon');
+                icon.className = 'w-6 h-6 text-indigo-600';
+            } else {
+                html.classList.add('dark');
+                icon.setAttribute('data-lucide', 'sun');
+                icon.className = 'w-6 h-6 text-amber-400';
+            }
+            lucide.createIcons();
+        }
+
+        // Tam Ekran API
+        function toggleFullscreen() {
+            SoundEngine.playClick();
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {
+                    showToast("Tam ekran için F11 tuşunu kullanabilirsiniz.");
+                });
+            } else {
+                if (document.exitFullscreen) {
+                    document.exitFullscreen();
+                }
+            }
+        }
+
+        function updateFullscreenIcon() {
+            const icon = document.getElementById('iconFullscreen');
+            if (document.fullscreenElement) {
+                icon.setAttribute('data-lucide', 'minimize');
+            } else {
+                icon.setAttribute('data-lucide', 'maximize');
+            }
+            lucide.createIcons();
+        }
+
+        // =========================================================================
+        // 6. ÇALIŞMA MODU (KELİME KARTLARI) FONKSİYONLARI
+        // =========================================================================
+        function buildAlphabetBar() {
+            const bar = document.getElementById('alphabetBar');
+            const letters = ['ALL', ...new Set(VOCABULARY_DATA.map(item => item.letter))];
+            
+            bar.innerHTML = letters.map(letter => {
+                const isAll = letter === 'ALL';
+                const label = isAll ? `Tümü (${VOCABULARY_DATA.length})` : letter;
+                const activeClass = selectedLetter === letter
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+                return `
+                    <button onclick="filterByLetter('${letter}')" class="px-3.5 py-2 rounded-xl font-extrabold text-sm sm:text-base transition-all shrink-0 ${activeClass}">
+                        ${label}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function applyStudyFilters() {
+            let filtered = [...VOCABULARY_DATA];
+            if (selectedLetter !== 'ALL') {
+                filtered = filtered.filter(item => item.letter === selectedLetter);
+            }
+            if (searchQuery.trim() !== '') {
+                const q = searchQuery.toLocaleLowerCase('tr-TR').trim();
+                filtered = filtered.filter(item =>
+                    item.term.toLowerCase().includes(q) ||
+                    item.turkish.toLocaleLowerCase('tr-TR').includes(q) ||
+                    item.description.toLocaleLowerCase('tr-TR').includes(q)
+                );
+            }
+            studyCards = filtered;
+            studyIndex = 0;
+            isCardFlipped = false;
+            renderStudyCard();
+        }
+
+        function handleSearchInput(val) {
+            searchQuery = val;
+            const clearBtn = document.getElementById('btnClearSearch');
+            if (val.trim().length > 0) clearBtn.classList.remove('hidden');
+            else clearBtn.classList.add('hidden');
+            applyStudyFilters();
+        }
+
+        function clearSearchInput() {
+            SoundEngine.playClick();
+            const input = document.getElementById('studySearchInput');
+            input.value = '';
+            handleSearchInput('');
+        }
+
+        function filterByLetter(letter) {
+            SoundEngine.playClick();
+            selectedLetter = letter;
+            buildAlphabetBar();
+            applyStudyFilters();
+        }
+
+        function resetStudyOrder() {
+            SoundEngine.playClick();
+            selectedLetter = 'ALL';
+            searchQuery = '';
+            const input = document.getElementById('studySearchInput');
+            if (input) input.value = '';
+            document.getElementById('btnClearSearch').classList.add('hidden');
+            buildAlphabetBar();
+            applyStudyFilters();
+            showToast("100 terim A'dan Z'ye sıralandı.");
+        }
+
+        function shuffleStudyCards() {
+            if (studyCards.length <= 1) return;
+            SoundEngine.playFlip();
+            for (let i = studyCards.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [studyCards[i], studyCards[j]] = [studyCards[j], studyCards[i]];
+            }
+            studyIndex = 0;
+            isCardFlipped = false;
+            renderStudyCard();
+            showToast("Kartlar karıştırıldı!");
+        }
+
+        function renderStudyCard() {
+            const cardInner = document.getElementById('studyCardInner');
+            if (studyCards.length === 0) {
+                document.getElementById('cardFrontLetter').textContent = "?";
+                document.getElementById('cardFrontTerm').textContent = "Sonuç Bulunamadı";
+                document.getElementById('cardFrontPronunciation').textContent = "/ arama kriterini değiştirin /";
+                document.getElementById('studyCounterBadge').textContent = "Kart 0 / 0";
+                document.getElementById('studyProgressBar').style.width = "0%";
+                cardInner.classList.remove('rotate-y-180');
+                return;
+            }
+
+            const card = studyCards[studyIndex];
+            if (isCardFlipped) {
+                cardInner.classList.add('rotate-y-180');
+            } else {
+                cardInner.classList.remove('rotate-y-180');
+            }
+
+            document.getElementById('cardFrontLetter').textContent = `#${card.id} • ${card.letter}`;
+            document.getElementById('cardFrontTerm').textContent = card.term;
+            document.getElementById('cardFrontPronunciation').textContent = `/ ${card.pronunciation} /`;
+
+            document.getElementById('cardBackTermMini').textContent = `#${card.id} ${card.term}`;
+            document.getElementById('cardBackTurkish').textContent = card.turkish;
+            document.getElementById('cardBackDesc').textContent = card.description;
+
+            const total = studyCards.length;
+            const current = studyIndex + 1;
+            document.getElementById('studyCounterBadge').textContent = `Kart ${current} / ${total}`;
+            const pct = (current / total) * 100;
+            document.getElementById('studyProgressBar').style.width = `${pct}%`;
+        }
+
+        function flipStudyCard() {
+            if (studyCards.length === 0) return;
+            SoundEngine.playFlip();
+            isCardFlipped = !isCardFlipped;
+            const cardInner = document.getElementById('studyCardInner');
+            cardInner.classList.toggle('rotate-y-180', isCardFlipped);
+        }
+
+        function nextStudyCard() {
+            if (studyCards.length === 0) return;
+            SoundEngine.playClick();
+            isCardFlipped = false;
+            studyIndex = (studyIndex + 1) % studyCards.length;
+            renderStudyCard();
+        }
+
+        function prevStudyCard() {
+            if (studyCards.length === 0) return;
+            SoundEngine.playClick();
+            isCardFlipped = false;
+            studyIndex = (studyIndex - 1 + studyCards.length) % studyCards.length;
+            renderStudyCard();
+        }
+
+        function speakCurrentTerm(source) {
+            if (source === 'study') {
+                if (studyCards.length === 0) return;
+                speakEnglishTerm(studyCards[studyIndex].term);
+            } else {
+                speakEnglishTerm(currentGameCard.term);
+            }
+        }
+
+        // =========================================================================
+        // 7. SINIF YARIŞMASI (OYUN MODU) FONKSİYONLARI
+        // =========================================================================
+        function setTeamCount(count) {
+            SoundEngine.playClick();
+            teamCount = count;
+            if (activeTeamIndex >= count) activeTeamIndex = 0;
+
+            [2, 3, 4].forEach(num => {
+                const btn = document.getElementById(`btnTeams${num}`);
+                if (!btn) return;
+                if (num === count) {
+                    btn.className = "px-3.5 py-2 rounded-xl font-extrabold text-sm sm:text-base bg-indigo-600 text-white shadow-sm transition-all";
+                } else {
+                    btn.className = "px-3.5 py-2 rounded-xl font-extrabold text-sm sm:text-base bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all";
+                }
+            });
+            renderScoreboard();
+        }
+
+        function updateTeamName(idx, newName) {
+            const trimmed = newName.trim();
+            teams[idx].name = trimmed || `${idx + 1}. Takım`;
+            document.getElementById('gameActiveTeamLabel').textContent = `Sıra: ${teams[activeTeamIndex].name}`;
+        }
+
+        function renderScoreboard() {
+            const grid = document.getElementById('scoreboardGrid');
+            if (teamCount === 2) {
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 gap-4";
+            } else if (teamCount === 3) {
+                grid.className = "grid grid-cols-1 sm:grid-cols-3 gap-4";
+            } else {
+                grid.className = "grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4";
+            }
+
+            const activeTeams = teams.slice(0, teamCount);
+            const maxScore = Math.max(...activeTeams.map(t => t.score));
+
+            const colorMap = {
+                indigo: { bg: "bg-indigo-600", border: "border-indigo-500", ring: "ring-indigo-500/40" },
+                emerald: { bg: "bg-emerald-600", border: "border-emerald-500", ring: "ring-emerald-500/40" },
+                amber: { bg: "bg-amber-500", border: "border-amber-500", ring: "ring-amber-500/40" },
+                rose: { bg: "bg-rose-600", border: "border-rose-500", ring: "ring-rose-500/40" }
+            };
+
+            grid.innerHTML = activeTeams.map((team, idx) => {
+                const isActive = idx === activeTeamIndex;
+                const isLeader = maxScore > 0 && team.score === maxScore;
+                const styles = colorMap[team.color];
+                return `
+                    <div onclick="selectActiveTeam(${idx})" class="cursor-pointer bg-white dark:bg-slate-900 rounded-2xl p-4 border-2 transition-all flex items-center justify-between gap-2 ${isActive ? `${styles.border} ring-4 ${styles.ring} shadow-lg` : 'border-slate-200 dark:border-slate-800 opacity-90 hover:opacity-100'}">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <span class="w-3.5 h-11 rounded-full shrink-0 ${styles.bg}"></span>
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-1.5 flex-wrap">
+                                    <input type="text" value="${team.name}" onclick="event.stopPropagation()" onchange="updateTeamName(${idx}, this.value)" title="Takım adını düzenle" class="font-extrabold text-base sm:text-lg bg-transparent border-b border-transparent hover:border-slate-300 dark:hover:border-slate-600 focus:border-indigo-500 focus:outline-none w-28 sm:w-32 truncate" />
+                                    ${isLeader ? '<span class="text-[11px] font-black px-1.5 py-0.5 rounded-md bg-yellow-100 dark:bg-yellow-950 text-yellow-700 dark:text-yellow-300">👑 Lider</span>' : ''}
+                                    ${isActive ? '<span class="text-[11px] font-black uppercase px-2 py-0.5 rounded-md bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">Sırada</span>' : ''}
+                                </div>
+                                <div class="text-2xl sm:text-3xl font-black tabular-nums text-slate-900 dark:text-white">${team.score} <span class="text-xs font-bold text-slate-400">PUAN</span></div>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
+                            <button onclick="adjustTeamScore(${idx}, -5)" class="w-9 h-10 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-rose-100 dark:hover:bg-rose-950 text-slate-700 dark:text-slate-200 hover:text-rose-600 font-black text-base transition-all active:scale-90">-5</button>
+                            <button onclick="adjustTeamScore(${idx}, 10)" class="w-11 h-10 rounded-xl bg-emerald-100 dark:bg-emerald-950 hover:bg-emerald-200 dark:hover:bg-emerald-900 text-emerald-700 dark:text-emerald-300 font-black text-sm transition-all active:scale-90">+10</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('gameActiveTeamLabel').textContent = `Sıra: ${teams[activeTeamIndex].name}`;
+        }
+
+        function selectActiveTeam(idx) {
+            SoundEngine.playClick();
+            activeTeamIndex = idx;
+            renderScoreboard();
+        }
+
+        function adjustTeamScore(idx, delta) {
+            if (delta > 0) SoundEngine.playCorrect();
+            else SoundEngine.playWrong();
+            teams[idx].score = Math.max(0, teams[idx].score + delta);
+            renderScoreboard();
+        }
+
+        function resetGameScores() {
+            SoundEngine.playClick();
+            teams.forEach(t => t.score = 0);
+            activeTeamIndex = 0;
+            renderScoreboard();
+            showToast("Tüm takım puanları sıfırlandı.");
+        }
+
+        function drawRandomGameCard(silent = false) {
+            if (!silent) SoundEngine.playFlip();
+            if (usedGameCardIds.size >= VOCABULARY_DATA.length) {
+                usedGameCardIds.clear();
+            }
+            const available = VOCABULARY_DATA.filter(c => !usedGameCardIds.has(c.id));
+            const randomCard = available[Math.floor(Math.random() * available.length)];
+            usedGameCardIds.add(randomCard.id);
+            currentGameCard = randomCard;
+
+            isGameAnswerRevealed = false;
+            updateGameCardUI();
+        }
+
+        function updateGameCardUI() {
+            document.getElementById('gameCardBadge').textContent = `YARIŞMA KARTI #${String(currentGameCard.id).padStart(3, '0')}`;
+            document.getElementById('gameTerm').textContent = currentGameCard.term;
+            document.getElementById('gamePronunciation').textContent = `/ ${currentGameCard.pronunciation} /`;
+            document.getElementById('gameTurkish').textContent = currentGameCard.turkish;
+            document.getElementById('gameDesc').textContent = currentGameCard.description;
+
+            const hiddenBox = document.getElementById('gameAnswerHidden');
+            const shownBox = document.getElementById('gameAnswerShown');
+            const btnText = document.getElementById('textRevealAnswer');
+            const btnIcon = document.getElementById('iconRevealAnswer');
+
+            if (isGameAnswerRevealed) {
+                hiddenBox.classList.add('hidden');
+                shownBox.classList.remove('hidden');
+                btnText.textContent = "Cevabı Gizle";
+                btnIcon.setAttribute('data-lucide', 'eye-off');
+            } else {
+                hiddenBox.classList.remove('hidden');
+                shownBox.classList.add('hidden');
+                btnText.textContent = "Cevabı Göster";
+                btnIcon.setAttribute('data-lucide', 'eye');
+            }
+            lucide.createIcons();
+        }
+
+        function toggleGameAnswer() {
+            SoundEngine.playClick();
+            isGameAnswerRevealed = !isGameAnswerRevealed;
+            updateGameCardUI();
+        }
+
+        function handleGameCorrect() {
+            SoundEngine.playCorrect();
+            teams[activeTeamIndex].score += 10;
+            showToast(`${teams[activeTeamIndex].name} +10 puan kazandı!`);
+            activeTeamIndex = (activeTeamIndex + 1) % teamCount;
+            renderScoreboard();
+            drawRandomGameCard(true);
+            resetTimer(true);
+        }
+
+        function handleGamePass() {
+            SoundEngine.playWrong();
+            showToast(`Pas geçildi! Sıra ${teams[(activeTeamIndex + 1) % teamCount].name} takımında.`);
+            activeTeamIndex = (activeTeamIndex + 1) % teamCount;
+            renderScoreboard();
+            drawRandomGameCard(true);
+            resetTimer(true);
+        }
+
+        // =========================================================================
+        // 8. AYARLANABİLİR YARIŞMA SAYACI FONKSİYONLARI (30s / 45s / 60s)
+        // =========================================================================
+        function setTimerDuration(seconds) {
+            SoundEngine.playClick();
+            defaultTimerDuration = seconds;
+            [30, 45, 60].forEach(dur => {
+                const btn = document.getElementById(`btnDur${dur}`);
+                if (!btn) return;
+                if (dur === seconds) {
+                    btn.className = "px-2 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white";
+                } else {
+                    btn.className = "px-2 py-1 rounded-lg text-xs font-extrabold bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200";
+                }
+            });
+            resetTimer(true);
+        }
+
+        function updateTimerDisplay() {
+            const display = document.getElementById('timerDisplay');
+            const mins = String(Math.floor(timerSeconds / 60)).padStart(2, '0');
+            const secs = String(timerSeconds % 60).padStart(2, '0');
+            display.textContent = `${mins}:${secs}`;
+
+            if (timerSeconds <= 10 && timerSeconds > 0) {
+                display.classList.add('text-rose-500', 'animate-pulse');
+                display.classList.remove('text-slate-900', 'dark:text-white');
+            } else {
+                display.classList.remove('text-rose-500', 'animate-pulse');
+                display.classList.add('text-slate-900', 'dark:text-white');
+            }
+        }
+
+        function toggleTimer() {
+            SoundEngine.playClick();
+            if (isTimerRunning) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        }
+
+        function startTimer() {
+            if (timerSeconds <= 0) timerSeconds = defaultTimerDuration;
+            isTimerRunning = true;
+            document.getElementById('textTimerPlay').textContent = "Duraklat";
+            document.getElementById('iconTimerPlay').setAttribute('data-lucide', 'pause');
+            lucide.createIcons();
+
+            clearInterval(timerInterval);
+            timerInterval = setInterval(() => {
+                timerSeconds--;
+                updateTimerDisplay();
+
+                if (timerSeconds <= 5 && timerSeconds > 0) {
+                    SoundEngine.playTick(true);
+                } else if (timerSeconds > 5 && timerSeconds <= 10) {
+                    SoundEngine.playTick(false);
+                }
+
+                if (timerSeconds <= 0) {
+                    pauseTimer();
+                    SoundEngine.playTimeUp();
+                    showToast("Süre doldu!");
+                }
+            }, 1000);
+        }
+
+        function pauseTimer() {
+            isTimerRunning = false;
+            clearInterval(timerInterval);
+            document.getElementById('textTimerPlay').textContent = "Başlat";
+            document.getElementById('iconTimerPlay').setAttribute('data-lucide', 'play');
+            lucide.createIcons();
+        }
+
+        function resetTimer(silent = false) {
+            if (!silent) SoundEngine.playClick();
+            pauseTimer();
+            timerSeconds = defaultTimerDuration;
+            updateTimerDisplay();
+        }
+    </script>
+</body>
+</html>

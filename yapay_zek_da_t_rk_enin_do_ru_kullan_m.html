@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yapay Zekâda Türkçenin Doğru Kullanımı | Akıllı Tahta Uygulaması</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Plus Jakarta Sans & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        'sans': ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        night: {
+                            950: '#070D19',
+                            900: '#0B132B',
+                            800: '#131E3D',
+                            700: '#1C2B54',
+                        },
+                        accent: {
+                            turquoise: '#00D2B8',
+                            turquoiseDark: '#00A896',
+                            coral: '#FF5A5F',
+                            coralDark: '#E03E43',
+                            gold: '#F5B700',
+                            goldLight: '#FFD166',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #070D19;
+            background-image: 
+                radial-gradient(circle at 10% 15%, rgba(0, 210, 184, 0.12) 0%, transparent 40%),
+                radial-gradient(circle at 90% 85%, rgba(245, 183, 0, 0.10) 0%, transparent 45%),
+                radial-gradient(circle at 50% 50%, rgba(255, 90, 95, 0.05) 0%, transparent 60%);
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* 3D Kart Çevirme Animasyonu */
+        .perspective-1000 { perspective: 1200px; }
+        .transform-style-3d {
+            transform-style: preserve-3d;
+            transition: transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .rotate-y-180 { transform: rotateY(180deg); }
+        .backface-hidden {
+            backface-visibility: hidden;
+            -webkit-backface-visibility: hidden;
+        }
+
+        /* Yumuşak Giriş Animasyonu */
+        @keyframes fadeSlideUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-view {
+            animation: fadeSlideUp 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Süre Uyarısı Nabız Animasyonu */
+        @keyframes pulseUrgent {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255, 90, 95, 0.7); }
+            50% { transform: scale(1.06); box-shadow: 0 0 20px 6px rgba(255, 90, 95, 0.5); }
+        }
+        .timer-danger {
+            animation: pulseUrgent 0.8s infinite;
+            border-color: #FF5A5F !important;
+            background-color: rgba(255, 90, 95, 0.2) !important;
+        }
+
+        /* Özel Kaydırma Çubuğu */
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: #0B132B; }
+        ::-webkit-scrollbar-thumb { background: #1C2B54; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #00D2B8; }
+
+        /* Metin giriş alanlarında seçime izin ver */
+        textarea, input { user-select: text; }
+    </style>
+</head>
+<body class="text-slate-100 font-sans min-h-screen flex flex-col">
+
+    <!-- ÜST AKILLI TAHTA KONTROL ÇUBUĞU -->
+    <header class="bg-night-900/95 backdrop-blur-md border-b border-white/10 sticky top-0 z-40 px-4 py-3 lg:px-8 shadow-2xl">
+        <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+            <!-- Marka / Başlık -->
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-accent-turquoise to-teal-600 flex items-center justify-center shadow-lg shadow-accent-turquoise/20 shrink-0">
+                    <!-- Yapay Zekâ & Dil SVG İkonu -->
+                    <svg class="w-7 h-7 text-night-950" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M9.75 3.104v5.714a2.25 2.25 0 01-.659 1.591L5 14.5M9.75 3.104c-.251.023-.501.05-.75.082m.75-.082a24.301 24.301 0 014.5 0m0 0v5.714c0 .597.237 1.17.659 1.591L19.8 15.3M14.25 3.104c.251.023.501.05.75.082M19.8 15.3l-1.57.393A9.065 9.065 0 0112 15a9.065 9.065 0 00-6.23-.693L5 14.5m14.8.8l1.402 1.402c1.232 1.232.65 3.318-1.067 3.611A48.309 48.309 0 0112 21c-2.773 0-5.491-.235-8.135-.687-1.718-.293-2.3-2.379-1.067-3.61L5 14.5" />
+                    </svg>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-lg sm:text-xl lg:text-2xl font-extrabold tracking-tight text-white">
+                            Yapay Zekâda <span class="text-accent-turquoise">Türkçenin</span> Doğru Kullanımı
+                        </h1>
+                        <span class="hidden md:inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-accent-gold/20 text-accent-gold border border-accent-gold/40">
+                            Akıllı Tahta v2.0
+                        </span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-slate-400 font-medium">Duru Türkçe ile Etkili İstem (Prompt) Yazımı ve Dil Bilinci</p>
+                </div>
+            </div>
+
+            <!-- Sağ Kontrol Butonları: Ses ve Tam Ekran -->
+            <div class="flex items-center gap-2.5">
+                <button onclick="toggleSound()" id="btn-sound" title="Ses Efektlerini Aç/Kapat" class="p-3 rounded-xl bg-night-800 hover:bg-night-700 text-accent-gold border border-white/10 transition active:scale-95 flex items-center gap-2 font-bold text-sm">
+                    <svg id="icon-sound-on" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M15.536 8.464a5 5 0 010 7.072m2.828-9.9a9 9 0 010 12.728M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15z"/>
+                    </svg>
+                    <svg id="icon-sound-off" class="w-6 h-6 hidden text-accent-coral" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M5.586 15H4a1 1 0 01-1-1v-4a1 1 0 011-1h1.586l4.707-4.707C10.923 3.663 12 4.109 12 5v14c0 .891-1.077 1.337-1.707.707L5.586 15zM17 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2"/>
+                    </svg>
+                    <span class="hidden sm:inline" id="sound-label">Ses Açık</span>
+                </button>
+
+                <button onclick="toggleFullscreen()" title="Tam Ekran Modu" class="p-3 rounded-xl bg-accent-turquoise/15 hover:bg-accent-turquoise text-accent-turquoise hover:text-night-950 border border-accent-turquoise/40 transition active:scale-95 flex items-center gap-2 font-extrabold text-sm">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"/>
+                    </svg>
+                    <span class="hidden sm:inline">Tam Ekran</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- 4 ANA BÖLÜM SEKME MENÜSÜ -->
+        <nav class="max-w-7xl mx-auto mt-3 pt-3 border-t border-white/10 grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+            <button onclick="switchTab('prompt')" id="tab-prompt" class="nav-tab active-tab p-3 sm:p-3.5 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all bg-accent-turquoise text-night-950 shadow-lg shadow-accent-turquoise/25">
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
+                <span>1. İstem Atölyesi</span>
+            </button>
+
+            <button onclick="switchTab('hunt')" id="tab-hunt" class="nav-tab p-3 sm:p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all bg-night-800 hover:bg-night-700 text-slate-200 border border-white/10">
+                <svg class="w-5 h-5 shrink-0 text-accent-coral" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                <span>2. Dil Hataları Avı</span>
+            </button>
+
+            <button onclick="switchTab('terms')" id="tab-terms" class="nav-tab p-3 sm:p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all bg-night-800 hover:bg-night-700 text-slate-200 border border-white/10">
+                <svg class="w-5 h-5 shrink-0 text-accent-gold" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+                <span>3. Türkçe Karşılıklar</span>
+            </button>
+
+            <button onclick="switchTab('quiz')" id="tab-quiz" class="nav-tab p-3 sm:p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all bg-night-800 hover:bg-night-700 text-slate-200 border border-white/10">
+                <svg class="w-5 h-5 shrink-0 text-emerald-400" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>
+                <span>4. Sınıf Bilgi Yarışması</span>
+            </button>
+        </nav>
+    </header>
+
+    <!-- ANA İÇERİK ALANI -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6 lg:px-8">
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 1: İSTEM (PROMPT) MÜHENDİSLİĞİ VE TÜRKÇE                        -->
+        <!-- ===================================================================== -->
+        <section id="section-prompt" class="animate-view space-y-8">
+            <!-- Üst Bilgi & Senaryo Seçici -->
+            <div class="bg-night-900/90 border border-white/10 rounded-3xl p-6 shadow-xl">
+                <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-accent-turquoise/15 text-accent-turquoise text-xs font-extrabold uppercase tracking-wider">Etkileşimli Atölye</span>
+                        <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-2">İstem (Prompt) Mühendisliği ve Duru Türkçe</h2>
+                        <p class="text-slate-300 text-sm sm:text-base mt-1">Yapay zekâya ne kadar doğru, kurallı ve açık Türkçe ile seslenirseniz; o kadar nitelikli ve hatasız yanıt alırsınız.</p>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <button onclick="prevPromptScenario()" class="p-3 rounded-xl bg-night-800 hover:bg-night-700 text-white font-bold border border-white/10 transition active:scale-95">
+                            ← Önceki
+                        </button>
+                        <span id="scenario-counter" class="px-4 py-2.5 rounded-xl bg-night-950 text-accent-gold font-extrabold text-sm border border-accent-gold/30">
+                            Senaryo 1 / 12
+                        </span>
+                        <button onclick="nextPromptScenario()" class="p-3 rounded-xl bg-accent-turquoise text-night-950 hover:bg-teal-300 font-extrabold transition active:scale-95">
+                            Sonraki →
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 12 Senaryo Hızlı Seçim Hapları -->
+                <div id="scenario-pills" class="flex flex-wrap gap-2">
+                    <!-- JS ile doldurulacak -->
+                </div>
+            </div>
+
+            <!-- Yan Yana Karşılaştırma Paneli -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- SOL: Zayıf / Hatalı İstem -->
+                <div class="bg-night-900/95 border-2 border-accent-coral/50 rounded-3xl p-6 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-accent-coral/20 text-accent-coral font-extrabold text-sm">
+                                <span>❌</span> Zayıf / Hatalı İstem
+                            </span>
+                            <span id="scenario-category-tag" class="text-xs font-bold text-slate-400 bg-night-800 px-3 py-1 rounded-lg">Metin Özetleme</span>
+                        </div>
+
+                        <div class="bg-night-950/90 border border-accent-coral/30 rounded-2xl p-4 mb-5">
+                            <p id="weak-prompt-text" class="text-base sm:text-lg font-medium text-rose-200 leading-relaxed italic">
+                                "..."
+                            </p>
+                        </div>
+
+                        <!-- Dil Bilgisi & Anlatım Bozukluğu Analizi -->
+                        <div class="mb-5">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-accent-coral mb-2.5">🔍 Tespit Edilen Dil ve İletişim Hataları:</h4>
+                            <ul id="weak-prompt-errors" class="space-y-2 text-sm text-slate-200">
+                                <!-- JS ile dolacak -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simüle Edilen Zayıf YZ Yanıtı -->
+                    <div class="bg-night-800/80 border border-white/10 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-slate-400 mb-1.5 flex items-center gap-1.5">
+                            <span>🤖</span> Yapay Zekânın Bu İsteme Verdiği Olası Yanıt:
+                        </div>
+                        <p id="weak-ai-response" class="text-sm text-slate-300 leading-relaxed">
+                            ...
+                        </p>
+                    </div>
+                </div>
+
+                <!-- SAĞ: Güçlü / Doğru Türkçe İstem -->
+                <div class="bg-night-900/95 border-2 border-accent-turquoise/60 rounded-3xl p-6 flex flex-col justify-between shadow-xl">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-accent-turquoise/20 text-accent-turquoise font-extrabold text-sm">
+                                <span>✅</span> Güçlü / Duru Türkçe İstem
+                            </span>
+                            <button onclick="copyStrongPrompt()" id="btn-copy-prompt" class="text-xs font-bold bg-night-800 hover:bg-accent-turquoise hover:text-night-950 text-accent-turquoise px-3 py-1.5 rounded-lg border border-accent-turquoise/30 transition">
+                                📋 İstemi Kopyala
+                            </button>
+                        </div>
+
+                        <div class="bg-night-950/90 border border-accent-turquoise/40 rounded-2xl p-4 mb-5">
+                            <p id="strong-prompt-text" class="text-base sm:text-lg font-semibold text-emerald-100 leading-relaxed">
+                                "..."
+                            </p>
+                        </div>
+
+                        <!-- İyileştirme Kazanımları -->
+                        <div class="mb-5">
+                            <h4 class="text-xs font-extrabold uppercase tracking-wider text-accent-turquoise mb-2.5">✨ Duru Türkçe ve Yapısal Kazanımlar:</h4>
+                            <ul id="strong-prompt-gains" class="space-y-2 text-sm text-slate-200">
+                                <!-- JS ile dolacak -->
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Simüle Edilen Güçlü YZ Yanıtı -->
+                    <div class="bg-teal-950/40 border border-accent-turquoise/30 rounded-2xl p-4">
+                        <div class="text-xs font-bold text-accent-turquoise mb-1.5 flex items-center gap-1.5">
+                            <span>🤖</span> Yapay Zekânın Doğru İsteme Verdiği Nitelikli Yanıt:
+                        </div>
+                        <p id="strong-ai-response" class="text-sm text-teal-100 leading-relaxed">
+                            ...
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- CANLI İSTEM KALİTE ÖLÇER (TÜRKÇE DENETLEYİCİ) -->
+            <div class="bg-gradient-to-br from-night-900 to-night-800 border-2 border-accent-gold/40 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-5">
+                    <div>
+                        <span class="px-3 py-1 rounded-full bg-accent-gold/20 text-accent-gold text-xs font-extrabold uppercase tracking-wider">Canlı Denetleyici</span>
+                        <h3 class="text-2xl font-extrabold text-white mt-1.5">İstem Kalite Ölçer (Türkçe Denetleyici)</h3>
+                        <p class="text-slate-300 text-sm">Kendi yapay zekâ isteminizi yazın; yabancı kelimeleri, noktalama işaretlerini ve görev netliğini anında ölçelim.</p>
+                    </div>
+                    <div class="flex flex-wrap gap-2">
+                        <button onclick="fillSampleChecker('weak')" class="px-3.5 py-2 rounded-xl bg-accent-coral/20 hover:bg-accent-coral/30 text-accent-coral font-bold text-xs border border-accent-coral/30 transition">
+                            Örnek Hatalı İstem Dene
+                        </button>
+                        <button onclick="fillSampleChecker('strong')" class="px-3.5 py-2 rounded-xl bg-accent-turquoise/20 hover:bg-accent-turquoise/30 text-accent-turquoise font-bold text-xs border border-accent-turquoise/30 transition">
+                            Örnek Güçlü İstem Dene
+                        </button>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                    <div class="lg:col-span-2 space-y-4">
+                        <textarea id="checker-input" rows="4" oninput="analyzeCustomPrompt()" placeholder="Örneğin: Bir lise tarih öğretmeni gibi davran. Malazgirt Meydan Muharebesi'nin sonuçlarını 9. sınıf öğrencilerinin anlayacağı duru bir Türkçeyle, 5 maddelik bir özet tablosu halinde hazırla." class="w-full bg-night-950 text-white text-base sm:text-lg p-4 rounded-2xl border-2 border-white/15 focus:border-accent-gold focus:outline-none leading-relaxed"></textarea>
+                        
+                        <div class="flex flex-wrap items-center justify-between gap-3">
+                            <span id="checker-char-count" class="text-xs font-bold text-slate-400">0 karakter • 0 kelime</span>
+                            <div class="flex gap-2">
+                                <button onclick="clearChecker()" class="px-4 py-2.5 rounded-xl bg-night-700 hover:bg-night-600 text-slate-200 font-bold text-sm transition">
+                                    Temizle
+                                </button>
+                                <button onclick="analyzeCustomPrompt(true)" class="px-6 py-2.5 rounded-xl bg-accent-gold hover:bg-amber-400 text-night-950 font-extrabold text-sm shadow-lg transition">
+                                    🔍 Detaylı Analiz Et
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Canlı Puan ve Geri Bildirim Kutusu -->
+                    <div class="bg-night-950/90 border border-white/10 rounded-2xl p-5 flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Türkçe İstem Puanı</span>
+                                <span id="checker-score-badge" class="text-2xl font-black text-accent-gold">0 / 100</span>
+                            </div>
+                            <!-- İlerleme Çubuğu -->
+                            <div class="w-full h-3 bg-night-800 rounded-full overflow-hidden mb-4">
+                                <div id="checker-progress-bar" class="h-full bg-accent-gold transition-all duration-300" style="width: 0%"></div>
+                            </div>
+
+                            <div id="checker-feedback-list" class="space-y-2 text-xs sm:text-sm text-slate-300">
+                                <p class="text-slate-400 italic">Analiz sonuçlarını görmek için sol alana isteminizi yazmaya başlayın...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 2: YAPAY ZEKÂ ÇIKTILARINDA DİL HATALARI AVI                     -->
+        <!-- ===================================================================== -->
+        <section id="section-hunt" class="hidden animate-view space-y-6">
+            <!-- Üst Bilgi & Skor Çubuğu -->
+            <div class="bg-night-900/90 border border-white/10 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-4 shadow-xl">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-accent-coral/20 text-accent-coral text-xs font-extrabold uppercase tracking-wider">Metin Düzeltme Oyunu</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">Yapay Zekâ Çıktılarında Dil Hataları Avı</h2>
+                    <p class="text-slate-300 text-sm sm:text-base">Yapay zekânın İngilizceden birebir çeviri ("çeviri kokan Türkçe") veya yazım hatası yaptığı metni inceleyin ve en doğru Türkçe düzeltmeyi seçin.</p>
+                </div>
+                <div class="flex items-center gap-4 shrink-0">
+                    <div class="bg-night-950 border border-accent-turquoise/40 px-5 py-3 rounded-2xl text-center">
+                        <div class="text-xs font-bold text-slate-400">TOPLAM PUAN</div>
+                        <div id="hunt-score" class="text-3xl font-black text-accent-turquoise">0</div>
+                    </div>
+                    <div class="bg-night-950 border border-accent-gold/40 px-5 py-3 rounded-2xl text-center">
+                        <div class="text-xs font-bold text-slate-400">SORU</div>
+                        <div id="hunt-progress" class="text-3xl font-black text-accent-gold">1 / 15</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Aktif Hata Avı Kartı -->
+            <div id="hunt-card-container" class="bg-night-900/95 border-2 border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl max-w-4xl mx-auto">
+                <div class="flex items-center justify-between mb-4">
+                    <span id="hunt-error-type" class="px-3.5 py-1.5 rounded-xl bg-accent-gold/15 text-accent-gold font-extrabold text-xs sm:text-sm border border-accent-gold/30">
+                        Çeviri Kokan Türkçe (Translationese)
+                    </span>
+                    <span class="text-xs font-bold text-slate-400">Hatalı ifadeyi düzeltin (+10 Puan)</span>
+                </div>
+
+                <!-- YZ Çıktısı Metin Kutusu -->
+                <div class="bg-night-950 border-2 border-accent-coral/40 rounded-2xl p-5 sm:p-6 mb-6 relative">
+                    <div class="text-xs font-bold text-slate-400 mb-2 flex items-center gap-2">
+                        <span class="w-2.5 h-2.5 rounded-full bg-accent-coral animate-pulse"></span>
+                        <span>Yapay Zekâ Tarafından Üretilen Hatalı Metin:</span>
+                    </div>
+                    <p id="hunt-sentence" class="text-lg sm:text-2xl font-semibold text-white leading-relaxed">
+                        <!-- JS ile vurgulu hatalı ifade eklenecek -->
+                    </p>
+                </div>
+
+                <!-- Seçenekler -->
+                <h4 class="text-sm font-extrabold uppercase tracking-wider text-slate-300 mb-3">
+                    Altı çizili hatalı ifadenin yerine hangi duru Türkçe ifade gelmelidir?
+                </h4>
+                <div id="hunt-options" class="grid grid-cols-1 md:grid-cols-2 gap-3.5 mb-6">
+                    <!-- JS ile 4 seçenek eklenecek -->
+                </div>
+
+                <!-- Açıklama ve Sonraki Soru Butonu -->
+                <div id="hunt-feedback-box" class="hidden rounded-2xl p-5 border-2 mb-4 animate-view">
+                    <div class="flex items-start gap-3">
+                        <span id="hunt-feedback-icon" class="text-3xl">✅</span>
+                        <div>
+                            <h5 id="hunt-feedback-title" class="font-extrabold text-lg mb-1">Harika! Doğru Düzeltme</h5>
+                            <p id="hunt-feedback-explanation" class="text-sm sm:text-base text-slate-200 leading-relaxed"></p>
+                        </div>
+                    </div>
+                    <div class="mt-4 flex justify-end">
+                        <button onclick="nextHuntQuestion()" id="btn-next-hunt" class="px-7 py-3 rounded-xl bg-accent-turquoise hover:bg-teal-300 text-night-950 font-extrabold text-base shadow-lg transition">
+                            Sonraki Metne Geç →
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Hata Avı Tamamlandı Ekranı -->
+            <div id="hunt-complete-box" class="hidden bg-night-900 border-2 border-accent-turquoise rounded-3xl p-8 text-center max-w-2xl mx-auto shadow-2xl">
+                <div class="text-6xl mb-4">🎯</div>
+                <h3 class="text-3xl font-black text-white mb-2">Dil Hataları Avı Tamamlandı!</h3>
+                <p id="hunt-final-summary" class="text-lg text-slate-300 mb-6">15 soruda toplam 150 puan topladınız!</p>
+                <button onclick="restartHuntGame()" class="px-8 py-4 rounded-2xl bg-accent-gold hover:bg-amber-400 text-night-950 font-black text-lg shadow-lg transition">
+                    🔄 Oyunu Yeniden Başlat
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 3: PLAZA DİLİ VE YABANCI TERİMLERE TÜRKÇE KARŞILIKLAR           -->
+        <!-- ===================================================================== -->
+        <section id="section-terms" class="hidden animate-view space-y-6">
+            <!-- Üst Başlık ve Alt Mod Geçişi -->
+            <div class="bg-night-900/90 border border-white/10 rounded-3xl p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4 shadow-xl">
+                <div>
+                    <span class="px-3 py-1 rounded-full bg-accent-gold/20 text-accent-gold text-xs font-extrabold uppercase tracking-wider">Bilişim ve Yapay Zekâ Sözlüğü</span>
+                    <h2 class="text-2xl sm:text-3xl font-extrabold text-white mt-1.5">Plaza Dili ve Yabancı Terimlere Türkçe Karşılıklar</h2>
+                    <p class="text-slate-300 text-sm sm:text-base">Teknoloji dünyasında sıkça kullanılan 20 yabancı terimin TDK ve bilişim Türkçesi karşılıklarını öğrenin veya eşleştirme yarışması yapın.</p>
+                </div>
+
+                <!-- Alt Mod Butonları -->
+                <div class="flex gap-2.5 shrink-0">
+                    <button onclick="switchTermsSubMode('cards')" id="btn-terms-cards" class="px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base bg-accent-gold text-night-950 shadow-lg transition">
+                        🃏 Bilgi Kartları (20 Terim)
+                    </button>
+                    <button onclick="switchTermsSubMode('match')" id="btn-terms-match" class="px-5 py-3 rounded-xl font-bold text-sm sm:text-base bg-night-800 hover:bg-night-700 text-white border border-white/15 transition">
+                        ⚡ Hızlı Eşleştirme Oyunu
+                    </button>
+                </div>
+            </div>
+
+            <!-- ALT MOD A: 20 ADET ÇEVRİLEBİLİR (FLIP) BİLGİ KARTI -->
+            <div id="terms-cards-view" class="space-y-4">
+                <div class="flex flex-col sm:flex-row items-center justify-between gap-3 bg-night-900/60 p-4 rounded-2xl border border-white/10">
+                    <input type="text" id="terms-search" oninput="renderTermsCards()" placeholder="Terim ara (ör. Prompt, Halüsinasyon, İstem, Token...)" class="w-full sm:w-96 bg-night-950 text-white px-4 py-2.5 rounded-xl border border-white/15 focus:border-accent-gold focus:outline-none text-sm">
+                    <span class="text-xs sm:text-sm font-bold text-accent-turquoise">💡 İpucu: Türkçe karşılığını ve örnek cümleyi görmek için kartlara dokunun.</span>
+                </div>
+
+                <div id="terms-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                    <!-- JS ile 20 kart oluşturulacak -->
+                </div>
+            </div>
+
+            <!-- ALT MOD B: SÜRELİ HIZLI EŞLEŞTİRME MİNİ OYUNU -->
+            <div id="terms-match-view" class="hidden bg-night-900/95 border-2 border-accent-turquoise/40 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                <div class="flex flex-wrap items-center justify-between gap-4 mb-6 pb-4 border-b border-white/10">
+                    <div>
+                        <h3 class="text-xl sm:text-2xl font-extrabold text-white">⚡ Süreli Terim Eşleştirme</h3>
+                        <p class="text-sm text-slate-300">Soldaki yabancı terime, ardından sağdaki doğru Türkçe karşılığına dokunun!</p>
+                    </div>
+                    <div class="flex items-center gap-4">
+                        <div class="bg-night-950 px-4 py-2 rounded-xl border border-accent-gold/40 text-center">
+                            <span class="text-xs text-slate-400 block font-bold">SÜRE</span>
+                            <span id="match-timer" class="text-2xl font-black text-accent-gold">00:00</span>
+                        </div>
+                        <div class="bg-night-950 px-4 py-2 rounded-xl border border-accent-turquoise/40 text-center">
+                            <span class="text-xs text-slate-400 block font-bold">EŞLEŞEN</span>
+                            <span id="match-count" class="text-2xl font-black text-accent-turquoise">0 / 6</span>
+                        </div>
+                        <button onclick="initMatchGame()" class="px-4 py-3 rounded-xl bg-accent-turquoise hover:bg-teal-300 text-night-950 font-extrabold text-sm transition">
+                            🔄 Yeni Tur
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Eşleştirme Sütunları -->
+                <div class="grid grid-cols-2 gap-4 sm:gap-8 max-w-4xl mx-auto">
+                    <div class="space-y-3">
+                        <div class="text-center text-xs font-extrabold uppercase tracking-wider text-accent-coral mb-2">Yabancı / Plaza Terimi</div>
+                        <div id="match-left-col" class="space-y-3"></div>
+                    </div>
+                    <div class="space-y-3">
+                        <div class="text-center text-xs font-extrabold uppercase tracking-wider text-accent-turquoise mb-2">Duru Türkçe Karşılığı</div>
+                        <div id="match-right-col" class="space-y-3"></div>
+                    </div>
+                </div>
+
+                <!-- Tur Tamamlandı Mesajı -->
+                <div id="match-win-banner" class="hidden mt-6 p-5 rounded-2xl bg-emerald-500/20 border border-emerald-400 text-center">
+                    <p id="match-win-text" class="text-lg sm:text-xl font-extrabold text-emerald-300 mb-3">Tebrikler! Tüm terimleri eşleştirdiniz!</p>
+                    <button onclick="initMatchGame()" class="px-6 py-2.5 rounded-xl bg-accent-gold text-night-950 font-extrabold text-sm">
+                        Yeni 6 Terimle Oyna →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- BÖLÜM 4: SINIF İÇİ BİLGİ YARIŞMASI (AKILLI TAHTA MODU)                -->
+        <!-- ===================================================================== -->
+        <section id="section-quiz" class="hidden animate-view">
+            <!-- 4A: Yarışma Kurulum Ekranı -->
+            <div id="quiz-setup-view" class="bg-night-900/95 border-2 border-accent-gold/40 rounded-3xl p-6 sm:p-10 max-w-4xl mx-auto shadow-2xl">
+                <div class="text-center mb-8">
+                    <span class="px-3.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-extrabold uppercase tracking-wider">20 Soruluk Büyük Yarışma</span>
+                    <h2 class="text-3xl sm:text-4xl font-black text-white mt-2">Sınıf İçi Türkçe & Yapay Zekâ Yarışması</h2>
+                    <p class="text-slate-300 text-base mt-2 max-w-2xl mx-auto">
+                        TDK yazım kuralları (de/da, ki, şey, birleşik kelimeler), anlatım bozuklukları, yapay zekâ okuryazarlığı ve doğru istem yazımı konularında iki takım yarışır!
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-8">
+                    <div class="bg-night-950 p-5 rounded-2xl border border-accent-turquoise/40">
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-accent-turquoise mb-2">1. Takım Adı</label>
+                        <input type="text" id="quiz-teamA-input" value="Türkçe Muhafızları" maxlength="22" class="w-full bg-night-800 text-white text-xl font-bold px-4 py-3 rounded-xl border border-white/15 focus:border-accent-turquoise focus:outline-none">
+                    </div>
+                    <div class="bg-night-950 p-5 rounded-2xl border border-accent-gold/40">
+                        <label class="block text-xs font-extrabold uppercase tracking-wider text-accent-gold mb-2">2. Takım Adı</label>
+                        <input type="text" id="quiz-teamB-input" value="Dil Elçileri" maxlength="22" class="w-full bg-night-800 text-white text-xl font-bold px-4 py-3 rounded-xl border border-white/15 focus:border-accent-gold focus:outline-none">
+                    </div>
+                </div>
+
+                <div class="bg-night-950/80 border border-white/10 rounded-2xl p-4 mb-8 text-sm text-slate-300 flex flex-wrap justify-around gap-4 text-center">
+                    <div>📝 <strong>20 Soru</strong> (Çoktan Seçmeli & Doğru/Yanlış)</div>
+                    <div>⏱️ Soru Başına <strong>30 Saniye</strong></div>
+                    <div>🏆 Doğru Cevap <strong>+10 Puan</strong></div>
+                </div>
+
+                <div class="text-center">
+                    <button onclick="startClassQuiz()" class="px-10 py-4 rounded-2xl bg-gradient-to-r from-accent-turquoise to-emerald-500 hover:from-teal-300 hover:to-emerald-400 text-night-950 font-black text-xl shadow-xl shadow-accent-turquoise/20 transition transform hover:scale-105 active:scale-95">
+                        🚀 YARIŞMAYI BAŞLAT
+                    </button>
+                </div>
+            </div>
+
+            <!-- 4B: Aktif Yarışma Ekranı -->
+            <div id="quiz-play-view" class="hidden space-y-6 max-w-5xl mx-auto">
+                <!-- Üst Skor ve Sayaç Panosu -->
+                <div class="grid grid-cols-3 items-center gap-3 sm:gap-6">
+                    <!-- Takım A -->
+                    <div id="quiz-panel-A" class="p-4 sm:p-5 rounded-2xl bg-night-900 border-2 border-accent-turquoise flex flex-col sm:flex-row items-center justify-between transition-all shadow-lg">
+                        <div>
+                            <span class="text-[11px] font-extrabold uppercase text-accent-turquoise">1. Takım</span>
+                            <div id="quiz-name-A" class="font-extrabold text-base sm:text-xl text-white truncate max-w-[130px] sm:max-w-[190px]">Takım A</div>
+                        </div>
+                        <div id="quiz-score-A" class="text-3xl sm:text-5xl font-black text-accent-turquoise">0</div>
+                    </div>
+
+                    <!-- Orta Sayaç -->
+                    <div class="flex flex-col items-center">
+                        <div id="quiz-timer-circle" class="w-20 h-20 sm:w-24 sm:h-24 rounded-full bg-night-900 border-4 border-accent-gold flex flex-col items-center justify-center shadow-xl">
+                            <span class="text-[10px] font-bold text-accent-gold uppercase">SÜRE</span>
+                            <span id="quiz-timer-text" class="text-2xl sm:text-4xl font-black text-white">30</span>
+                        </div>
+                        <span id="quiz-q-counter" class="mt-2 text-xs font-extrabold text-slate-300 bg-night-800 px-3 py-1 rounded-full">Soru 1 / 20</span>
+                    </div>
+
+                    <!-- Takım B -->
+                    <div id="quiz-panel-B" class="p-4 sm:p-5 rounded-2xl bg-night-900/60 border-2 border-white/10 flex flex-col sm:flex-row items-center justify-between transition-all shadow-lg">
+                        <div class="order-2 sm:order-1">
+                            <div id="quiz-score-B" class="text-3xl sm:text-5xl font-black text-accent-gold">0</div>
+                        </div>
+                        <div class="order-1 sm:order-2 text-center sm:text-right">
+                            <span class="text-[11px] font-extrabold uppercase text-accent-gold">2. Takım</span>
+                            <div id="quiz-name-B" class="font-extrabold text-base sm:text-xl text-white truncate max-w-[130px] sm:max-w-[190px]">Takım B</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Sıra Göstergesi -->
+                <div class="text-center">
+                    <span id="quiz-turn-banner" class="inline-block px-5 py-1.5 rounded-full bg-accent-turquoise text-night-950 font-extrabold text-sm sm:text-base shadow-md">
+                        🎯 Soru Sırası: Türkçe Muhafızları
+                    </span>
+                </div>
+
+                <!-- Soru Kartı -->
+                <div class="bg-night-900/95 border-2 border-white/15 rounded-3xl p-6 sm:p-8 shadow-2xl">
+                    <div class="flex items-center justify-between mb-4">
+                        <span id="quiz-topic-badge" class="px-3 py-1 rounded-lg bg-accent-gold/15 text-accent-gold text-xs font-extrabold border border-accent-gold/30">
+                            TDK Yazım Kuralları
+                        </span>
+                        <span id="quiz-format-badge" class="text-xs font-bold text-slate-400">Çoktan Seçmeli</span>
+                    </div>
+
+                    <h3 id="quiz-question-text" class="text-xl sm:text-2xl lg:text-3xl font-extrabold text-white leading-snug mb-6">
+                        Soru metni buraya gelecek...
+                    </h3>
+
+                    <!-- Seçenekler Alanı -->
+                    <div id="quiz-options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <!-- JS ile doldurulacak -->
+                    </div>
+
+                    <!-- Cevap Açıklaması & Sonraki Soru -->
+                    <div id="quiz-explanation-box" class="hidden mt-6 p-5 rounded-2xl border-2 animate-view">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                            <div>
+                                <h4 id="quiz-result-heading" class="font-extrabold text-lg mb-1">Doğru Cevap!</h4>
+                                <p id="quiz-explanation-text" class="text-sm sm:text-base text-slate-200"></p>
+                            </div>
+                            <button onclick="nextQuizQuestion()" id="btn-quiz-next" class="shrink-0 px-7 py-3.5 rounded-xl bg-accent-gold hover:bg-amber-400 text-night-950 font-black text-base shadow-lg transition">
+                                Sonraki Soru →
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 4C: Yarışma Sonuç & Kutlama Ekranı -->
+            <div id="quiz-winner-view" class="hidden bg-gradient-to-b from-night-900 to-night-950 border-4 border-accent-gold rounded-3xl p-8 sm:p-12 max-w-3xl mx-auto text-center shadow-2xl animate-view">
+                <div class="text-7xl mb-4">🏆</div>
+                <span class="px-4 py-1.5 rounded-full bg-accent-gold/20 text-accent-gold font-extrabold text-sm uppercase tracking-widest">Yarışma Sona Erdi</span>
+                <h2 id="quiz-winner-title" class="text-3xl sm:text-5xl font-black text-white mt-3 mb-6">Kazanan: Türkçe Muhafızları!</h2>
+
+                <div class="grid grid-cols-2 gap-6 max-w-xl mx-auto mb-8">
+                    <div class="bg-night-800/90 border-2 border-accent-turquoise p-5 rounded-2xl">
+                        <div id="final-quiz-nameA" class="text-accent-turquoise font-bold text-base sm:text-lg mb-1">Takım A</div>
+                        <div id="final-quiz-scoreA" class="text-4xl sm:text-6xl font-black text-white">0</div>
+                    </div>
+                    <div class="bg-night-800/90 border-2 border-accent-gold p-5 rounded-2xl">
+                        <div id="final-quiz-nameB" class="text-accent-gold font-bold text-base sm:text-lg mb-1">Takım B</div>
+                        <div id="final-quiz-scoreB" class="text-4xl sm:text-6xl font-black text-white">0</div>
+                    </div>
+                </div>
+
+                <button onclick="resetQuizToSetup()" class="px-9 py-4 rounded-2xl bg-accent-turquoise hover:bg-teal-300 text-night-950 font-black text-lg shadow-xl transition transform hover:scale-105">
+                    🔄 Yeni Yarışma Başlat
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- JAVASCRIPT: VERİ SETLERİ, WEB AUDIO SES MOTORU VE UYGULAMA MANTIĞI -->
+    <script>
+        /* =========================================================================
+           1. WEB AUDIO API SENTEZLENMİŞ SES EFEKTLERİ (HARİCİ DOSYA YOK)
+           ========================================================================= */
+        const SoundFX = {
+            ctx: null,
+            enabled: true,
+            init() {
+                if (!this.ctx) {
+                    this.ctx = new (window.AudioContext || window.webkitAudioContext)();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+            },
+            tone(freq, type, duration, vol = 0.25, delay = 0) {
+                if (!this.enabled) return;
+                this.init();
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+                gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(this.ctx.currentTime + delay);
+                osc.stop(this.ctx.currentTime + delay + duration);
+            },
+            click() {
+                this.tone(600, 'sine', 0.08, 0.12, 0);
+            },
+            correct() {
+                this.tone(523.25, 'sine', 0.16, 0.25, 0);     // C5
+                this.tone(659.25, 'sine', 0.16, 0.25, 0.09);  // E5
+                this.tone(783.99, 'sine', 0.32, 0.28, 0.18);  // G5
+            },
+            wrong() {
+                this.tone(185, 'sawtooth', 0.22, 0.25, 0);
+                this.tone(138.59, 'sawtooth', 0.35, 0.25, 0.14);
+            },
+            tick() {
+                this.tone(880, 'sine', 0.05, 0.12, 0);
+            },
+            applause() {
+                // Alkış ve zafer fanfarı simülasyonu
+                if (!this.enabled) return;
+                this.init();
+                const notes = [523.25, 659.25, 783.99, 1046.50];
+                notes.forEach((n, idx) => {
+                    this.tone(n, 'triangle', 0.4, 0.25, idx * 0.12);
+                });
+                // Beyaz gürültü ile alkış efekti
+                const bufferSize = this.ctx.sampleRate * 1.4;
+                const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    data[i] = (Math.random() * 2 - 1) * Math.sin((i / bufferSize) * Math.PI);
+                }
+                const noise = this.ctx.createBufferSource();
+                noise.buffer = buffer;
+                const filter = this.ctx.createBiquadFilter();
+                filter.type = 'bandpass';
+                filter.frequency.value = 1200;
+                const gain = this.ctx.createGain();
+                gain.gain.setValueAtTime(0.22, this.ctx.currentTime);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + 1.4);
+                noise.connect(filter);
+                filter.connect(gain);
+                gain.connect(this.ctx.destination);
+                noise.start();
+            }
+        };
+
+        function toggleSound() {
+            SoundFX.enabled = !SoundFX.enabled;
+            document.getElementById('icon-sound-on').classList.toggle('hidden', !SoundFX.enabled);
+            document.getElementById('icon-sound-off').classList.toggle('hidden', SoundFX.enabled);
+            document.getElementById('sound-label').textContent = SoundFX.enabled ? 'Ses Açık' : 'Ses Kapalı';
+            if (SoundFX.enabled) SoundFX.click();
+        }
+
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(() => {});
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen().catch(() => {});
+            }
+        }
+
+        /* =========================================================================
+           2. SEKME GEÇİŞ YÖNETİMİ
+           ========================================================================= */
+        function switchTab(tabId) {
+            SoundFX.click();
+            const sections = ['prompt', 'hunt', 'terms', 'quiz'];
+            sections.forEach(s => {
+                document.getElementById(`section-${s}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${s}`);
+                btn.className = "nav-tab p-3 sm:p-3.5 rounded-xl font-bold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all bg-night-800 hover:bg-night-700 text-slate-200 border border-white/10";
+            });
+
+            document.getElementById(`section-${tabId}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabId}`);
+            activeBtn.className = "nav-tab active-tab p-3 sm:p-3.5 rounded-xl font-extrabold text-sm sm:text-base flex items-center justify-center gap-2.5 transition-all bg-accent-turquoise text-night-950 shadow-lg shadow-accent-turquoise/25";
+        }
+
+        /* =========================================================================
+           3. BÖLÜM 1 VERİSİ & MANTIĞI: İSTEM MÜHENDİSLİĞİ (12 SENARYO)
+           ========================================================================= */
+        const PROMPT_SCENARIOS = [
+            {
+                title: "1. Metin Özetleme",
+                category: "Metin Özetleme",
+                weak: "şu uzun makaleyi summarize et ama çok boring olmasın bullet point yap",
+                errors: [
+                    "Gereksiz yabancı sözcükler ('summarize', 'boring', 'bullet point') kullanılmıştır.",
+                    "Cümle büyük harfle başlamamış ve hiçbir noktalama işareti kullanılmamıştır.",
+                    "Özetin kime yönelik olduğu ve kaç maddeden oluşacağı belirsizdir."
+                ],
+                weakResponse: "İşte makalenin kısa bir özeti: • Konu genel hatlarıyla anlatılmıştır. • Bazı önemli noktalar vardır. (Yüzeysel ve bağlamdan kopuk çıktı.)",
+                strong: "Bir lise öğrencisinin kolayca anlayabileceği duru bir Türkçe kullan. Aşağıdaki makaleyi ana düşüncesini koruyarak, en önemli 5 maddede özetle. Her madde en fazla iki cümleden oluşsun.",
+                gains: [
+                    "Hedef kitle ('lise öğrencisi') ve üslup ('duru Türkçe') açıkça belirtilmiştir.",
+                    "'Summarize' yerine 'özetle', 'bullet point' yerine 'madde' karşılıkları seçilmiştir.",
+                    "Emir kipi ve noktalama işaretleriyle net sınırlar çizilmiştir."
+                ],
+                strongResponse: "1. İklim değişikliği, tarımsal üretimi doğrudan etkilemektedir.\n2. Su kaynaklarının verimli kullanılması zorunlu hale gelmiştir... (Net, düzenli ve amaca uygun çıktı.)"
+            },
+            {
+                title: "2. Kod Yazma ve Açıklama",
+                category: "Kod Yazma",
+                weak: "python da liste sıralayan bi code yaz bug olmasın comment ekle",
+                errors: [
+                    "'da' bulunma hâl eki bitişik yazılması gerekirken ayrı ('python da') yazılmıştır.",
+                    "'code', 'bug', 'comment' gibi yabancı kelimeler Türkçe karşılıkları varken kullanılmıştır.",
+                    "Hangi sıralama algoritmasının veya ölçütünün kullanılacağı belirtilmemiştir."
+                ],
+                weakResponse: "def sirala(l): return sorted(l) # sıralar (Açıklaması yetersiz, eğitici olmayan tek satırlık kod.)",
+                strong: "Python dilinde, kullanıcıdan alınan sayıları küçükten büyüğe sıralayan bir işlev (fonksiyon) yaz. Kodun her satırına, programlamaya yeni başlayan bir öğrencinin anlayacağı şekilde Türkçe açıklama satırları ekle.",
+                gains: [
+                    "'Code' yerine 'kod/işlev', 'comment' yerine 'açıklama satırı' kullanılmıştır.",
+                    "Yazım kurallarına uyulmuş ve hedef seviye ('yeni başlayan öğrenci') tanımlanmıştır.",
+                    "Görev adım adım ve anlaşılır biçimde ifade edilmiştir."
+                ],
+                strongResponse: "def sayilari_sirala(sayi_listesi):\n    # Listeyi küçükten büyüğe doğru sıralıyoruz\n    sirali_liste = sorted(sayi_listesi)\n    return sirali_liste (Temiz ve öğretici Türkçe çıktı.)"
+            },
+            {
+                title: "3. Sunum Hazırlama",
+                category: "Sunum Hazırlama",
+                weak: "yenilenebilir enerji hakkında bi presentation outline ı çıkar slaytlar cool olsun",
+                errors: [
+                    "'Presentation', 'outline', 'cool' gibi İngilizce sözcükler ve hatalı ek yazımı ('outline ı') vardır.",
+                    "Sunumun süresi, slayt sayısı ve dinleyici kitlesi belirsizdir.",
+                    "Öznel ve muğlak ifadeler ('cool olsun') yapay zekâyı yönlendiremez."
+                ],
+                weakResponse: "Slayt 1: Giriş. Slayt 2: Güneş enerjisi. Slayt 3: Rüzgâr enerjisi. Slayt 4: Sonuç. (Çok genel taslak.)",
+                strong: "9. sınıf Coğrafya dersi için 'Türkiye'de Yenilenebilir Enerji Kaynakları' konulu 8 slaytlık bir sunum planı hazırla. Her slayt için dikkat çekici bir başlık ve 3 kısa konuşma notu yaz.",
+                gains: [
+                    "'Presentation outline' yerine 'sunum planı' kullanılarak dil bütünlüğü sağlanmıştır.",
+                    "Slayt sayısı (8) ve ders düzeyi (9. sınıf) kesin olarak belirtilmiştir.",
+                    "Her slaytta ne bulunması gerektiği açıkça tarif edilmiştir."
+                ],
+                strongResponse: "Slayt 1: Geleceğin Gücü: Türkiye'nin Temiz Enerji Potansiyeli\n• Fosil yakıtlara bağımlılığı azaltmanın önemi...\nSlayt 2: Güneşin Başkenti Anadolu... (Tam donanımlı ders sunumu.)"
+            },
+            {
+                title: "4. Metin Düzeltme ve İmla",
+                category: "Metin Düzeltme",
+                weak: "bu texti check et gramer ve typo hatalarını fixle anlamı bozma",
+                errors: [
+                    "'Text', 'check etmek', 'typo', 'fixlemek' gibi yapay fiiller kullanılmıştır.",
+                    "Türkçede 'etmek/yapmak' yardımcı fiilleriyle yabancı sözcük türetmek anlatımı bozar.",
+                    "Hangi yazım kılavuzunun esas alınacağı belirtilmemiştir."
+                ],
+                weakResponse: "Metniniz düzeltildi: Yarın okula gidicem ve ödevi teslim edicem. (Konuşma dilini düzeltemeyen zayıf çıktı.)",
+                strong: "Aşağıdaki metni Türk Dil Kurumu (TDK) Yazım Kılavuzu'na göre incele. Yazım ve noktalama hatalarını düzelt, anlatım bozukluklarını gider; ancak metnin özgün üslubunu koru. Yaptığın değişiklikleri en sonda maddeler halinde açıkla.",
+                gains: [
+                    "'Check etmek' yerine 'incele', 'fixle' yerine 'düzelt/gider' eylemleri kullanılmıştır.",
+                    "Ölçüt olarak 'TDK Yazım Kılavuzu' gösterilerek tutarlılık sağlanmıştır.",
+                    "Değişikliklerin açıklanması istenerek öğretici bir çıktı hedeflenmiştir."
+                ],
+                strongResponse: "Düzeltilmiş Metin: 'Yarın okula gideceğim ve ödevimi teslim edeceğim.'\nYapılan Düzeltmeler: 1. 'gidicem' şeklindeki konuşma dili yazımı 'gideceğim' olarak düzeltildi."
+            },
+            {
+                title: "5. Yaratıcı Hikâye Yazma",
+                category: "Hikâye Yazma",
+                weak: "uzayda geçen bi story yaz içinde aksiyon olsun sonu sürpriz bitsin",
+                errors: [
+                    "'Story' sözcüğü yerine Türkçe 'hikâye/öykü' kelimesi kullanılmamıştır.",
+                    "Devrik ve kopuk ifadeler ('bi story yaz içinde aksiyon olsun') anlam akışını zayıflatır.",
+                    "Karakter, mekân ve uzunluk bilgisi eksiktir."
+                ],
+                weakResponse: "Ali uzay gemisine bindi. Uzaylılar saldırdı. Sonra uyandı ve hepsinin rüya olduğunu anladı. (Klişe ve yüzeysel öykü.)",
+                strong: "2150 yılında Türk uzay istasyonu Göktürk-1'de geçen, merak uyandırıcı bir bilim kurgu öyküsü yaz. Ana kahraman genç bir astrofizikçi olsun. Öykü 300 kelimeyi geçmesin ve beklenmedik ama mantıklı bir sonla tamamlansın.",
+                gains: [
+                    "Mekân ('Göktürk-1 uzay istasyonu'), kahraman ve zaman dilimi somutlaştırılmıştır.",
+                    "Sözcük sınırı (300 kelime) belirtilerek metnin dengeli olması sağlanmıştır.",
+                    "Duru ve kurallı cümlelerle estetik bir anlatım istenmiştir."
+                ],
+                strongResponse: "Göktürk-1 istasyonunun gözlem kubbesinde sessizlik hâkimdi. Genç astrofizikçi Elif, derin uzaydan gelen sinyalin aslında kendi istasyonlarının 50 yıl sonraki kaydı olduğunu fark etti..."
+            },
+            {
+                title: "6. Veri Analizi ve Yorumlama",
+                category: "Veri Analizi",
+                weak: "elimdeki dataları analyze et trendleri bul bana insight ver",
+                errors: [
+                    "'Data', 'analyze etmek', 'trend', 'insight' gibi plaza dili terimleri kullanılmıştır.",
+                    "Verilerin ne tür bir analizden geçirileceği ve nasıl sunulacağı belirsizdir.",
+                    "Noktalama işaretleri hiç kullanılmamıştır."
+                ],
+                weakResponse: "Verilerde artış ve azalışlar görülmektedir. Genel durum iyi sayılır. (Somut veri içermeyen genel geçer yorum.)",
+                strong: "Aşağıdaki aylık kitap okuma verilerini incele. Aylar arasındaki artış ve azalış eğilimlerini belirle. Elde ettiğin temel çıkarımları yöneticilere sunulacak kısa bir rapor biçiminde, 4 maddede özetle.",
+                gains: [
+                    "'Data' yerine 'veri', 'trend' yerine 'eğilim', 'insight' yerine 'çıkarım' kullanılmıştır.",
+                    "Çıktı biçimi ('yöneticilere sunulacak kısa rapor') açıkça tanımlanmıştır.",
+                    "Kurallı emir cümleleriyle yapay zekâya net görev verilmiştir."
+                ],
+                strongResponse: "Aylık Okuma Verileri Değerlendirme Raporu:\n• Yaz aylarında okuma oranında %22 artış gözlemlenmiştir.\n• Ekim ayında başlayan düşüş için okuma etkinlikleri önerilmektedir."
+            },
+            {
+                title: "7. Resmî E-Posta Yazımı",
+                category: "Resmî Yazışma",
+                weak: "hocaya mail atıcam proje deadline ını uzatmasını iste kibar olsun",
+                errors: [
+                    "'Mail', 'deadline' gibi yabancı sözcükler ve yanlış yazımlar ('atıcam', 'deadline ını') vardır.",
+                    "Hitap şekli, projenin adı ve uzatma gerekçesi belirtilmemiştir.",
+                    "İmla kurallarına aykırı kısaltmalar kullanılmıştır."
+                ],
+                weakResponse: "Merhaba hocam, proje deadline'ını biraz uzatabilir miyiz? Teşekkürler. (Resmiyetten uzak, eksik e-posta.)",
+                strong: "Üniversitedeki danışman öğretim üyeme hitaben, 'Yapay Zekâ ve Dil' konulu dönem projemizin teslim tarihinin 3 gün ertelenmesini talep eden saygılı ve resmî bir e-posta taslağı yaz. Gerekçe olarak saha araştırması verilerinin beklenmesini belirt.",
+                gains: [
+                    "'Mail' yerine 'e-posta', 'deadline' yerine 'teslim tarihi' kullanılmıştır.",
+                    "Gerekçe ve istenen süre (3 gün) açıkça belirtilmiştir.",
+                    "Resmî yazışma diline uygun bir çerçeve çizilmiştir."
+                ],
+                strongResponse: "Sayın Prof. Dr. [Soyadı],\n'Yapay Zekâ ve Dil' başlıklı dönem projemizin saha araştırması verilerinin analizini eksiksiz tamamlayabilmemiz adına teslim tarihinin 3 gün ertelenmesini saygılarımla arz ederim."
+            },
+            {
+                title: "8. Ders Çalışma Planı Oluşturma",
+                category: "Eğitim Planlama",
+                weak: "yks ye çalışıcam bana weekly schedule yap matematik ağırlıklı olsun",
+                errors: [
+                    "'Weekly schedule' ifadesi yerine Türkçe 'haftalık çalışma programı' kullanılmamıştır.",
+                    "'yks ye' özel isim kısaltmasına gelen ek kesme işaretiyle ayrılmamıştır.",
+                    "Günlük kaç saat çalışılacağı ve hangi konuların eksik olduğu belirsizdir."
+                ],
+                weakResponse: "Pazartesi: Matematik çalış. Salı: Türkçe çalış. Çarşamba: Matematik çöz. (Uygulanabilirliği düşük plan.)",
+                strong: "YKS'ye hazırlanan 12. sınıf öğrencisi için günde 4 saatlik, Matematik ağırlıklı haftalık bir ders çalışma programı oluştur. Programı günlere göre tablo biçiminde düzenle ve her iki saatte bir 15 dakikalık dinlenme aralığı ekle.",
+                gains: [
+                    "Kısaltmaya gelen ek doğru yazılmış ('YKS'ye') ve 'weekly schedule' Türkçeleştirilmiştir.",
+                    "Günlük süre (4 saat) ve mola düzeni netleştirilmiştir.",
+                    "Tablo biçimi istenerek okunabilirlik artırılmıştır."
+                ],
+                strongResponse: "| Gün | 16.00-18.00 | Mola | 18.15-20.15 |\n| Pazartesi | TYT Matematik (Problemler) | 15 dk | Paragraf ve Dil Bilgisi |..."
+            },
+            {
+                title: "9. Kavram Açıklama (Basitleştirme)",
+                category: "Kavram Öğretimi",
+                weak: "kuantum bilgisayar nedir bana explain et çok kompleks olmasın",
+                errors: [
+                    "'Explain etmek', 'kompleks' gibi yabancı sözcükler Türkçe karşılıkları varken tercih edilmiştir.",
+                    "Soru işareti ve nokta gibi temel noktalama işaretleri eksiktir.",
+                    "Anlatımın hangi yaş veya bilgi düzeyine göre yapılacağı belirtilmemiştir."
+                ],
+                weakResponse: "Kuantum bilgisayarlar kübitleri ve süperpozisyon ilkesini kullanarak hesaplama yapan gelişmiş sistemlerdir. (Anlaşılması zor tanım.)",
+                strong: "'Kuantum bilgisayar' kavramını, 12 yaşındaki bir ortaokul öğrencisinin rahatlıkla kavrayabileceği sade bir Türkçeyle açıkla. Anlatımını günlük yaşamdan benzetmelerle zenginleştir ve teknik terimlerden kaçın.",
+                gains: [
+                    "'Explain etmek' yerine 'açıkla', 'kompleks' yerine 'sade/teknik terimlerden uzak' denilmiştir.",
+                    "Hedef yaş grubu (12 yaş) ve anlatım yöntemi (günlük yaşam benzetmesi) belirtilmiştir.",
+                    "Tırnak işareti ve noktalama kurallarına uyulmuştur."
+                ],
+                strongResponse: "Klasik bir bilgisayarı labirentte tek tek yolları deneyen bir karıncaya benzetebiliriz. Kuantum bilgisayar ise aynı anda tüm yollardan geçebilen sihirli bir bulut gibidir..."
+            },
+            {
+                title: "10. Münazara Argümanı Geliştirme",
+                category: "Tartışma ve Fikir",
+                weak: "yapay zeka faydalımı zararlımı pros and cons listesi yap",
+                errors: [
+                    "Soru eki 'mı/mi' bitişik yazılmıştır ('faydalımı zararlımı').",
+                    "'Pros and cons' yerine 'yararları ve zararları / olumlu ve olumsuz yönleri' kullanılmamıştır.",
+                    "Hangi alanda (eğitim, sağlık, istihdam) değerlendirme yapılacağı belirsizdir."
+                ],
+                weakResponse: "Artıları: Hızlıdır. Eksileri: İşsizlik yapabilir. (Çok kısa ve yüzeysel maddeler.)",
+                strong: "Yapay zekâ teknolojilerinin eğitim alanındaki kullanımının olumlu ve olumsuz yönlerini karşılaştır. Okul münazarasında kullanılmak üzere, her iki görüş için de kanıtlara dayalı 4'er güçlü sav (argüman) yaz.",
+                gains: [
+                    "'Pros and cons' yerine 'olumlu ve olumsuz yönler' kullanılmıştır.",
+                    "Bağlam ('eğitim alanı' ve 'okul münazarası') netleştirilmiştir.",
+                    "Soru eki ve noktalama hataları giderilmiştir."
+                ],
+                strongResponse: "Olumlu Yönler (Savlar): 1. Her öğrencinin öğrenme hızına göre kişiselleştirilmiş destek sunar...\nOlumsuz Yönler: 1. Hazır bilgiye alışma eleştirel düşünmeyi zayıflatabilir..."
+            },
+            {
+                title: "11. Görsel Üretim İstemi (Betimleme)",
+                category: "Görsel Betimleme",
+                weak: "istanbul boğazı çiz arka planda sunset olsun realistic görünsün",
+                errors: [
+                    "Özel isim küçük harfle başlamıştır ('istanbul boğazı').",
+                    "'Sunset' ve 'realistic' kelimeleri yerine 'gün batımı' ve 'gerçekçi' kullanılmamıştır.",
+                    "Görselin ışık, açı ve atmosfer ayrıntıları eksiktir."
+                ],
+                weakResponse: "Boğaz ve güneş resmi oluşturuluyor... (Sıradan, detaysız görsel çıktısı.)",
+                strong: "İstanbul Boğazı'nda, Kız Kulesi'nin ön planda yer aldığı, gün batımının kızıl ve altın tonlarının denize yansıdığı gerçekçi bir manzara görseli betimle. Gökyüzünde süzülen martılar ve geleneksel bir vapur ayrıntılarına yer ver.",
+                gains: [
+                    "Özel isimler büyük harfle yazılmış ve kesme işareti doğru kullanılmıştır.",
+                    "İngilizce kelimeler yerine zengin Türkçe sıfatlar ('kızıl ve altın tonları', 'gerçekçi') seçilmiştir.",
+                    "Ön plan ve arka plan unsurları sanatsal bir dille tarif edilmiştir."
+                ],
+                strongResponse: "Altın sarısı gün batımı ışıkları altında Kız Kulesi'nin silüeti, yakamozlarla parlayan Boğaz suları ve ufukta süzülen beyaz martılarla yüksek çözünürlüklü bir tablo..."
+            },
+            {
+                title: "12. Mülakat / Sözlü Sınav Hazırlığı",
+                category: "Sınav Hazırlığı",
+                weak: "bursluluk interview i için bana soru sor feedback ver",
+                errors: [
+                    "'Interview' ve 'feedback' sözcükleri ile hatalı ek yazımı ('interview i') kullanılmıştır.",
+                    "Hangi bursluluk türü veya hangi konuların sorulacağı belirtilmemiştir.",
+                    "Etkileşimin nasıl ilerleyeceği (tek tek mi, toplu mu) belirsizdir."
+                ],
+                weakResponse: "1. Kendini tanıt. 2. Neden burs istiyorsun? 3. Hedeflerin neler? (Geri bildirim vermeyen düz liste.)",
+                strong: "Lise öğrencilerine yönelik bir bilim bursu mülakatı için benimle deneme görüşmesi yap. Bana sırayla 5 soru sor; her cevabımdan sonra dil kullanımımı, özgüvenimi ve düşünce tutarlılığımı değerlendirerek yapıcı geri bildirim ver.",
+                gains: [
+                    "'Interview' yerine 'mülakat/görüşme', 'feedback' yerine 'geri bildirim' kullanılmıştır.",
+                    "Adım adım ilerleyen etkileşimli bir rol ('deneme görüşmesi yap') tanımlanmıştır.",
+                    "Değerlendirme ölçütleri ('dil kullanımı, düşünce tutarlılığı') açıkça belirtilmiştir."
+                ],
+                strongResponse: "Merhaba! Bilim bursu deneme görüşmemize hoş geldin. İlk sorumla başlıyorum: Seni bilimsel araştırmalara yönelten en önemli merak duygun nedir? Cevabını bekliyorum."
+            }
+        ];
+
+        let currentScenarioIdx = 0;
+
+        function initPromptWorkshop() {
+            const pillsContainer = document.getElementById('scenario-pills');
+            pillsContainer.innerHTML = PROMPT_SCENARIOS.map((sc, idx) => `
+                <button onclick="loadPromptScenario(${idx})" id="sc-pill-${idx}" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition ${idx === 0 ? 'bg-accent-turquoise text-night-950 border-accent-turquoise' : 'bg-night-800 text-slate-300 border-white/10 hover:border-accent-turquoise/50'}">
+                    ${sc.title}
+                </button>
+            `).join('');
+            loadPromptScenario(0);
+        }
+
+        function loadPromptScenario(idx) {
+            currentScenarioIdx = idx;
+            const sc = PROMPT_SCENARIOS[idx];
+
+            document.getElementById('scenario-counter').textContent = `Senaryo ${idx + 1} / ${PROMPT_SCENARIOS.length}`;
+            document.getElementById('scenario-category-tag').textContent = sc.category;
+            document.getElementById('weak-prompt-text').textContent = `"${sc.weak}"`;
+            document.getElementById('weak-ai-response').textContent = sc.weakResponse;
+            document.getElementById('strong-prompt-text').textContent = `"${sc.strong}"`;
+            document.getElementById('strong-ai-response').textContent = sc.strongResponse;
+
+            document.getElementById('weak-prompt-errors').innerHTML = sc.errors.map(err => `
+                <li class="flex items-start gap-2">
+                    <span class="text-accent-coral font-bold mt-0.5">•</span>
+                    <span>${err}</span>
+                </li>
+            `).join('');
+
+            document.getElementById('strong-prompt-gains').innerHTML = sc.gains.map(gain => `
+                <li class="flex items-start gap-2">
+                    <span class="text-accent-turquoise font-bold mt-0.5">✓</span>
+                    <span>${gain}</span>
+                </li>
+            `).join('');
+
+            // Hap vurgularını güncelle
+            PROMPT_SCENARIOS.forEach((_, i) => {
+                const pill = document.getElementById(`sc-pill-${i}`);
+                if (i === idx) {
+                    pill.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-extrabold border transition bg-accent-turquoise text-night-950 border-accent-turquoise shadow-md";
+                } else {
+                    pill.className = "px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold border transition bg-night-800 text-slate-300 border-white/10 hover:border-accent-turquoise/50";
+                }
+            });
+        }
+
+        function prevPromptScenario() {
+            SoundFX.click();
+            const next = (currentScenarioIdx - 1 + PROMPT_SCENARIOS.length) % PROMPT_SCENARIOS.length;
+            loadPromptScenario(next);
+        }
+
+        function nextPromptScenario() {
+            SoundFX.click();
+            const next = (currentScenarioIdx + 1) % PROMPT_SCENARIOS.length;
+            loadPromptScenario(next);
+        }
+
+        function copyStrongPrompt() {
+            const text = PROMPT_SCENARIOS[currentScenarioIdx].strong;
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            document.execCommand('copy');
+            document.body.removeChild(tempInput);
+
+            SoundFX.correct();
+            const btn = document.getElementById('btn-copy-prompt');
+            btn.textContent = '✅ Kopyalandı!';
+            setTimeout(() => { btn.textContent = '📋 İstemi Kopyala'; }, 1800);
+        }
+
+        /* --- CANLI İSTEM KALİTE ÖLÇER (TÜRKÇE DENETLEYİCİ) --- */
+        const FOREIGN_DICTIONARY = {
+            "summarize": "özetle",
+            "prompt": "istem",
+            "feedback": "geri bildirim",
+            "deadline": "teslim tarihi",
+            "check": "kontrol et / incele",
+            "fix": "düzelt",
+            "fixle": "düzelt",
+            "bullet point": "madde işareti",
+            "outline": "taslak / plan",
+            "presentation": "sunum",
+            "cool": "etkileyici / güzel",
+            "boring": "sıkıcı",
+            "story": "hikâye / öykü",
+            "data": "veri",
+            "analyze": "çözümle / incele",
+            "trend": "eğilim",
+            "insight": "çıkarım / öngörü",
+            "mail": "e-posta",
+            "schedule": "çalışma programı / çizelge",
+            "explain": "açıkla",
+            "kompleks": "karmaşık",
+            "pros and cons": "olumlu ve olumsuz yönler",
+            "realistic": "gerçekçi",
+            "sunset": "gün batımı",
+            "interview": "mülakat / görüşme",
+            "generate": "üret / oluştur",
+            "output": "çıktı",
+            "input": "girdi",
+            "token": "simge / jeton",
+            "dataset": "veri kümesi",
+            "bias": "ön yargı / yanlılık",
+            "context": "bağlam",
+            "bug": "yazılım hatası",
+            "comment": "yorum / açıklama satırı"
+        };
+
+        function fillSampleChecker(type) {
+            SoundFX.click();
+            const area = document.getElementById('checker-input');
+            if (type === 'weak') {
+                area.value = "bana tarih ödevi için bi summary generate et çok boring olmasın feedback ver";
+            } else {
+                area.value = "Bir tarih öğretmeni gibi davran. İstanbul'un Fethi'nin dünya tarihi açısından önemini 10. sınıf öğrencilerinin anlayacağı duru bir Türkçeyle, 5 maddelik bir özet halinde açıkla.";
+            }
+            analyzeCustomPrompt(true);
+        }
+
+        function clearChecker() {
+            SoundFX.click();
+            document.getElementById('checker-input').value = '';
+            analyzeCustomPrompt();
+        }
+
+        function analyzeCustomPrompt(playSound = false) {
+            const rawText = document.getElementById('checker-input').value;
+            const trimmed = rawText.trim();
+            const words = trimmed ? trimmed.split(/\s+/) : [];
+            
+            document.getElementById('checker-char-count').textContent = `${trimmed.length} karakter • ${words.length} kelime`;
+
+            if (!trimmed) {
+                document.getElementById('checker-score-badge').textContent = '0 / 100';
+                document.getElementById('checker-progress-bar').style.width = '0%';
+                document.getElementById('checker-feedback-list').innerHTML = `<p class="text-slate-400 italic">Analiz sonuçlarını görmek için sol alana isteminizi yazmaya başlayın...</p>`;
+                return;
+            }
+
+            let score = 0;
+            const feedbacks = [];
+            const lower = trimmed.toLowerCase();
+
+            // 1. Büyük harf ve noktalama kontrolü (25 puan)
+            const startsUpper = /^[A-ZÇĞİÖŞÜ]/.test(trimmed);
+            const endsPunct = /[.!?]$/.test(trimmed);
+            if (startsUpper && endsPunct) {
+                score += 25;
+                feedbacks.push({ ok: true, text: "Büyük harf ve cümle sonu noktalama kurallarına uyulmuş (+25)." });
+            } else {
+                feedbacks.push({ ok: false, text: "Cümleye büyük harfle başlayın ve sonuna nokta/soru işareti koyun." });
+            }
+
+            // 2. Yabancı kelime / Plaza dili kontrolü (30 puan)
+            const foundForeign = [];
+            Object.keys(FOREIGN_DICTIONARY).forEach(fk => {
+                const regex = new RegExp(`\\b${fk}\\b`, 'i');
+                if (regex.test(lower)) {
+                    foundForeign.push(`"${fk}" → "${FOREIGN_DICTIONARY[fk]}"`);
+                }
+            });
+
+            if (foundForeign.length === 0) {
+                score += 30;
+                feedbacks.push({ ok: true, text: "Gereksiz yabancı sözcük tespit edilmedi, duru Türkçe kullanılmış (+30)." });
+            } else {
+                feedbacks.push({ ok: false, text: `Yabancı terimler yerine Türkçe karşılıklarını kullanın: ${foundForeign.join(', ')}` });
+            }
+
+            // 3. Konuşma dili kısaltmaları kontrolü (15 puan)
+            const slangRegex = /\b(bi|napıyosun|yapıcam|edicem|gidicem|olucak|falan|filan|şey)\b/i;
+            if (!slangRegex.test(lower)) {
+                score += 15;
+                feedbacks.push({ ok: true, text: "Yazı diline uygun, özenli bir anlatım tercih edilmiş (+15)." });
+            } else {
+                feedbacks.push({ ok: false, text: "Konuşma dili kısaltmaları ('bi', 'yapıcam', 'falan' vb.) yerine ölçünlü Türkçe kullanın." });
+            }
+
+            // 4. Uzunluk ve bağlam yeterliliği (15 puan)
+            if (words.length >= 8) {
+                score += 15;
+                feedbacks.push({ ok: true, text: "İstem yeterli uzunlukta ve açıklayıcı bağlam içeriyor (+15)." });
+            } else {
+                feedbacks.push({ ok: false, text: "İsteminiz çok kısa. Kime yönelik olduğunu, biçimini ve sınırlarını ekleyin." });
+            }
+
+            // 5. Net görev / emir kipi veya biçim belirtme (15 puan)
+            const taskRegex = /(özetle|açıkla|yaz|oluştur|listele|karşılaştır|düzenle|hazırla|madde|tablo|örnek)/i;
+            if (taskRegex.test(lower)) {
+                score += 15;
+                feedbacks.push({ ok: true, text: "Yapay zekâdan beklenen görev ve çıktı biçimi açıkça belirtilmiş (+15)." });
+            } else {
+                feedbacks.push({ ok: false, text: "'Özetle, açıkla, listele, tablo oluştur' gibi net görev ifadeleri ekleyin." });
+            }
+
+            // UI Güncelle
+            const badge = document.getElementById('checker-score-badge');
+            const bar = document.getElementById('checker-progress-bar');
+            badge.textContent = `${score} / 100`;
+            bar.style.width = `${score}%`;
+
+            if (score >= 80) {
+                badge.className = "text-2xl font-black text-accent-turquoise";
+                bar.className = "h-full bg-accent-turquoise transition-all duration-300";
+                if (playSound) SoundFX.correct();
+            } else if (score >= 50) {
+                badge.className = "text-2xl font-black text-accent-gold";
+                bar.className = "h-full bg-accent-gold transition-all duration-300";
+                if (playSound) SoundFX.click();
+            } else {
+                badge.className = "text-2xl font-black text-accent-coral";
+                bar.className = "h-full bg-accent-coral transition-all duration-300";
+                if (playSound) SoundFX.wrong();
+            }
+
+            document.getElementById('checker-feedback-list').innerHTML = feedbacks.map(f => `
+                <div class="flex items-start gap-2 ${f.ok ? 'text-emerald-300' : 'text-rose-300'}">
+                    <span class="font-bold">${f.ok ? '✅' : '⚠️'}</span>
+                    <span>${f.text}</span>
+                </div>
+            `).join('');
+        }
+
+        /* =========================================================================
+           4. BÖLÜM 2 VERİSİ & MANTIĞI: DİL HATALARI AVI (15 SORU)
+           ========================================================================= */
+        const HUNT_QUESTIONS = [
+            {
+                type: "Çeviri Kokan Türkçe (Translationese)",
+                before: "Sorularını yanıtlamak ve sana yardımcı olmak için ",
+                wrong: "senin için buradayım",
+                after: ", lütfen çekinmeden sor.",
+                options: [
+                    "her zaman yanındayım / yardıma hazırım",
+                    "senin adına mevcut bulunuyorum",
+                    "burada senin için var oluyorum",
+                    "senin pozisyonunda duruyorum"
+                ],
+                correctIndex: 0,
+                explanation: "İngilizce 'I am here for you' kalıbının birebir çevirisi olan 'senin için buradayım' yerine Türkçede 'yardıma hazırım' veya 'yanındayım' ifadeleri doğal ve doğrudur."
+            },
+            {
+                type: "İngilizce Kalıp Çevirisi",
+                before: "Bu konu oldukça ilgi çekici; ",
+                wrong: "hadi derinlemesine dalalım",
+                after: " ve tüm ayrıntıları inceleyelim.",
+                options: [
+                    "konuyu ayrıntılarıyla ele alalım",
+                    "derin sulara atlayalım",
+                    "içine doğru dalış yapalım",
+                    "derinliklerine yüzme yapalım"
+                ],
+                correctIndex: 0,
+                explanation: "'Let's dive deep into this' ifadesinin kelimesi kelimesine çevirisi yerine 'konuyu ayrıntılarıyla ele alalım / inceleyelim' denmelidir."
+            },
+            {
+                type: "Gereksiz Sözcük ve Ağdalı Anlatım",
+                before: "Eğitimde fırsat eşitliğinin sağlanması ",
+                wrong: "bu bağlamda büyük önem arz etmektedir",
+                after: ".",
+                options: [
+                    "bu bakımdan çok önemlidir",
+                    "bu çerçevede önem sunmaktadır",
+                    "önemlilik arz edici durumdadır",
+                    "önem gösterisi yapmaktadır"
+                ],
+                correctIndex: 0,
+                explanation: "'Önem arz etmek' yerine duru Türkçede 'önemli olmak / önem taşımak' kullanmak anlatımı sadeleştirir ve güçlendirir."
+            },
+            {
+                type: "Birebir Deyim Çevirisi",
+                before: "Zor bir gün geçirdin, biraz dinlen ve kendine ",
+                wrong: "bir fincan çay al",
+                after: ".",
+                options: [
+                    "bir fincan çay koy / demle",
+                    "bir fincan çay satın al",
+                    "bir fincan çay edin",
+                    "bir fincan çay kabul et"
+                ],
+                correctIndex: 0,
+                explanation: "İngilizce 'get a cup of tea' ifadesi Türkçeye 'çay almak' olarak çevrilmemelidir; Türkçede çay 'koyulur' veya 'demlenir'."
+            },
+            {
+                type: "Gereksiz Edilgen Çatı (Translationese)",
+                before: "Bu rapor, ",
+                wrong: "yapay zekâ tarafından desteklenen",
+                after: " yeni nesil araçlarla hazırlanmıştır.",
+                options: [
+                    "yapay zekâ destekli",
+                    "yapay zekâ vasıtasıyla itilen",
+                    "yapay zekâca omuzlanan",
+                    "yapay zekâ üzerinden taşınan"
+                ],
+                correctIndex: 0,
+                explanation: "İngilizce 'AI-powered / supported by AI' yapısının birebir çevirisi olan 'tarafından desteklenen' yerine 'yapay zekâ destekli' demek Türkçenin yapısına çok daha uygundur."
+            },
+            {
+                type: "TDK Birleşik Kelime Yazımı",
+                before: "Yapay zekâ modelleri, verilen metindeki ",
+                wrong: "herhangi bir",
+                after: " yazım yanlışını kısa sürede fark edebilir. (Hangisi doğru yazılmıştır?)",
+                options: [
+                    "herhangi bir (Mevcut yazım doğrudur)",
+                    "her hangi bir",
+                    "herhangibir",
+                    "her-hangi bir"
+                ],
+                correctIndex: 0,
+                explanation: "TDK Yazım Kılavuzu'na göre 'herhangi' kelimesi bitişik, 'bir' sözcüğü ise ayrı yazılır: 'herhangi bir'."
+            },
+            {
+                type: "TDK 'Şey' Sözcüğünün Yazımı",
+                before: "Dilimizi doğru kullanmak için ",
+                wrong: "herşeyi",
+                after: " kurallarına uygun yazmaya özen göstermeliyiz.",
+                options: [
+                    "her şeyi",
+                    "her-şeyi",
+                    "her şey'i",
+                    "herşeyi (Doğrudur)"
+                ],
+                correctIndex: 0,
+                explanation: "TDK kuralına göre 'şey' sözcüğü her zaman kendinden önceki kelimeden ayrı yazılır: 'her şey, bir şey, çok şey'."
+            },
+            {
+                type: "TDK Bağlaç Olan 'de/da' Yazımı",
+                before: "Bilgisayarlar ",
+                wrong: "de",
+                after: " tıpkı insanlar gibi doğru yönlendirilmeye ihtiyaç duyar. (Buradaki 'de' için hangisi doğrudur?)",
+                options: [
+                    "Ayrı yazılır çünkü bağlaçtır (Mevcut yazım doğrudur)",
+                    "Bitişik yazılmalıdır (-de)",
+                    "Kesme işaretiyle ayrılır ('de)",
+                    "Büyük harfle yazılır (DE)"
+                ],
+                correctIndex: 0,
+                explanation: "Cümleden çıkarıldığında anlam bozulmuyorsa 'de/da' bağlaçtır ve her zaman ayrı yazılır: 'Bilgisayarlar (da) tıpkı insanlar gibi...'"
+            },
+            {
+                type: "İngilizce 'Make Sure' Çevirisi",
+                before: "Metni göndermeden önce tüm kaynakların doğru olduğundan ",
+                wrong: "emin yap",
+                after: ".",
+                options: [
+                    "emin ol",
+                    "emin kıl",
+                    "emin gerçekleştir",
+                    "emin düzenle"
+                ],
+                correctIndex: 0,
+                explanation: "İngilizce 'make sure' kalıbı 'emin yap' şeklinde değil, 'emin ol' şeklinde Türkçeleştirilir."
+            },
+            {
+                type: "Özne-Yüklem Uyumsuzluğu",
+                before: "Toplantıya katılan bütün uzmanlar, yeni dil modelinin çok başarılı ",
+                wrong: "olduklarını",
+                after: " söylediler.",
+                options: [
+                    "olduğunu",
+                    "oldukları şeyleri",
+                    "olmuş olduklarını",
+                    "olmalarını"
+                ],
+                correctIndex: 0,
+                explanation: "Çoğul özne ('uzmanlar') yüklemi zaten çoğul yaptığı için yan cümlecikteki fiilimsinin tekrar çoğul eki alması ('olduklarını') anlatım bozukluğudur; doğrusu 'olduğunu'dur."
+            },
+            {
+                type: "TDK Yardımcı Eylemle Kurulan Birleşik Fiil",
+                before: "Yapay zekâ, karmaşık verileri saniyeler içinde ",
+                wrong: "ayırtetti",
+                after: ".",
+                options: [
+                    "ayırt etti",
+                    "ayırdetti",
+                    "ayırt-etti",
+                    "ayırt etdi"
+                ],
+                correctIndex: 0,
+                explanation: "'Ayırt etmek' birleşik fiilinde herhangi bir ses düşmesi veya türemesi olmadığı için TDK'ye göre ayrı yazılır: 'ayırt etti'."
+            },
+            {
+                type: "İngilizce 'Take a Look' Çevirisi",
+                before: "Şimdi birlikte bu tablodaki sonuçlara ",
+                wrong: "bir bakış alalım",
+                after: ".",
+                options: [
+                    "bir göz atalım / bakalım",
+                    "bir bakış edinelim",
+                    "bakış satın alalım",
+                    "bir görme alalım"
+                ],
+                correctIndex: 0,
+                explanation: "İngilizce 'take a look' ifadesinin birebir çevirisi olan 'bir bakış almak' Türkçeye aykırıdır; 'göz atmak' veya 'bakmak' kullanılmalıdır."
+            },
+            {
+                type: "TDK 'Ki' Bağlacının Yazımı",
+                before: "Türkçeyi o kadar güzel kullandı ",
+                wrong: "ki",
+                after: ", herkes hayran kaldı. (Buradaki 'ki' için hangisi doğrudur?)",
+                options: [
+                    "Ayrı yazılır çünkü bağlaçtır (Mevcut yazım doğrudur)",
+                    "Bitişik yazılmalıdır (kullandıki)",
+                    "Kesme işaretiyle ayrılmalıdır (kullandı'ki)",
+                    "Soru işaretiyle bitmelidir"
+                ],
+                correctIndex: 0,
+                explanation: "Fiilden sonra gelen 'ki' her zaman bağlaçtır ve ayrı yazılır: 'kullandı ki'."
+            },
+            {
+                type: "Gereksiz Yabancı Sözcük Kullanımı",
+                before: "Sunum dosyalarını yarın sabaha kadar ",
+                wrong: "update etmemiz",
+                after: " gerekiyor.",
+                options: [
+                    "güncellememiz",
+                    "update yapmamız",
+                    "up-date etmemiz",
+                    "yeniden date etmemiz"
+                ],
+                correctIndex: 0,
+                explanation: "'Update etmek' yerine Türkçede tam karşılığı olan 'güncellemek' fiili kullanılmalıdır."
+            },
+            {
+                type: "Anlamca Çelişen Sözcüklerin Kullanımı",
+                before: "Bu algoritmanın ürettiği sonuçlar ",
+                wrong: "kesinlikle doğru olabilir",
+                after: ".",
+                options: [
+                    "büyük olasılıkla doğrudur / kesinlikle doğrudur",
+                    "mutlaka doğru ihtimallidir",
+                    "kesin biçimde belirsizdir",
+                    "şüphesiz tahminidir"
+                ],
+                correctIndex: 0,
+                explanation: "'Kesinlikle' (kesinlik) ve 'olabilir' (olasılık) sözcüklerinin aynı cümlede kullanılması anlamca çelişki yaratır ve anlatım bozukluğuna yol açar."
+            }
+        ];
+
+        let huntIdx = 0;
+        let huntScore = 0;
+        let huntAnswered = false;
+
+        function initHuntGame() {
+            huntIdx = 0;
+            huntScore = 0;
+            document.getElementById('hunt-score').textContent = '0';
+            document.getElementById('hunt-card-container').classList.remove('hidden');
+            document.getElementById('hunt-complete-box').classList.add('hidden');
+            renderHuntQuestion();
+        }
+
+        function renderHuntQuestion() {
+            huntAnswered = false;
+            const q = HUNT_QUESTIONS[huntIdx];
+            document.getElementById('hunt-progress').textContent = `${huntIdx + 1} / ${HUNT_QUESTIONS.length}`;
+            document.getElementById('hunt-error-type').textContent = q.type;
+            document.getElementById('hunt-sentence').innerHTML = `
+                ${q.before}<span class="px-2.5 py-1 mx-1 rounded-lg bg-accent-coral/25 text-accent-coral border-b-4 border-accent-coral font-extrabold">${q.wrong}</span>${q.after}
+            `;
+
+            // Seçenekleri karıştırarak göster
+            const indexedOpts = q.options.map((opt, i) => ({ text: opt, isCorrect: i === q.correctIndex }));
+            const shuffled = indexedOpts.sort(() => Math.random() - 0.5);
+
+            const optsContainer = document.getElementById('hunt-options');
+            optsContainer.innerHTML = shuffled.map((opt, idx) => `
+                <button onclick="selectHuntOption(this, ${opt.isCorrect})" class="hunt-opt-btn p-4 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 text-left font-bold text-base sm:text-lg text-white transition flex items-center gap-3">
+                    <span class="w-8 h-8 rounded-lg bg-night-950 text-accent-gold font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt.text}</span>
+                </button>
+            `).join('');
+
+            document.getElementById('hunt-feedback-box').classList.add('hidden');
+        }
+
+        function selectHuntOption(btn, isCorrect) {
+            if (huntAnswered) return;
+            huntAnswered = true;
+            const q = HUNT_QUESTIONS[huntIdx];
+
+            document.querySelectorAll('.hunt-opt-btn').forEach(b => b.disabled = true);
+
+            const fbBox = document.getElementById('hunt-feedback-box');
+            const fbIcon = document.getElementById('hunt-feedback-icon');
+            const fbTitle = document.getElementById('hunt-feedback-title');
+            const fbExp = document.getElementById('hunt-feedback-explanation');
+
+            fbBox.classList.remove('hidden');
+            fbExp.textContent = q.explanation;
+
+            if (isCorrect) {
+                SoundFX.correct();
+                huntScore += 10;
+                document.getElementById('hunt-score').textContent = huntScore;
+                btn.className = "hunt-opt-btn p-4 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 text-left font-extrabold text-base sm:text-lg text-emerald-200 flex items-center gap-3";
+                fbBox.className = "rounded-2xl p-5 border-2 border-emerald-400/50 bg-emerald-950/40 mb-4 animate-view";
+                fbIcon.textContent = "✅";
+                fbTitle.textContent = "Tebrikler! Doğru Türkçe Karşılığı Buldunuz (+10 Puan)";
+                fbTitle.className = "font-extrabold text-lg mb-1 text-emerald-300";
+            } else {
+                SoundFX.wrong();
+                btn.className = "hunt-opt-btn p-4 rounded-2xl bg-accent-coral/25 border-2 border-accent-coral text-left font-bold text-base sm:text-lg text-rose-200 flex items-center gap-3";
+                fbBox.className = "rounded-2xl p-5 border-2 border-accent-coral/50 bg-rose-950/40 mb-4 animate-view";
+                fbIcon.textContent = "❌";
+                fbTitle.textContent = `Dikkat! Doğru Cevap: "${q.options[q.correctIndex]}"`;
+                fbTitle.className = "font-extrabold text-lg mb-1 text-accent-coral";
+            }
+
+            document.getElementById('btn-next-hunt').textContent = huntIdx === HUNT_QUESTIONS.length - 1 ? "Sonuçları Gör 🏆" : "Sonraki Metne Geç →";
+        }
+
+        function nextHuntQuestion() {
+            SoundFX.click();
+            if (huntIdx < HUNT_QUESTIONS.length - 1) {
+                huntIdx++;
+                renderHuntQuestion();
+            } else {
+                SoundFX.applause();
+                document.getElementById('hunt-card-container').classList.add('hidden');
+                document.getElementById('hunt-complete-box').classList.remove('hidden');
+                document.getElementById('hunt-final-summary').textContent = `${HUNT_QUESTIONS.length} soruda toplam ${huntScore} / ${HUNT_QUESTIONS.length * 10} puan topladınız!`;
+            }
+        }
+
+        function restartHuntGame() {
+            SoundFX.click();
+            initHuntGame();
+        }
+
+        /* =========================================================================
+           5. BÖLÜM 3 VERİSİ & MANTIĞI: PLAZA DİLİNE TÜRKÇE KARŞILIKLAR (20 TERİM)
+           ========================================================================= */
+        const AI_TERMS = [
+            { foreign: "Prompt", turkish: "İstem", desc: "Yapay zekâya bir görev yaptırmak için verilen yazılı veya sözlü yönerge.", example: "Doğru kurgulanmış bir istem, yapay zekâdan verimli sonuç almayı sağlar." },
+            { foreign: "Hallucination", turkish: "Sanrı / Uydurma Bilgi", desc: "Yapay zekânın gerçekte var olmayan bilgileri doğruymuş gibi üretmesi.", example: "Modelin verdiği tarihi tarihleri mutlaka doğrulamalıyız; sanrı üretmiş olabilir." },
+            { foreign: "Fine-tuning", turkish: "İnce Ayar", desc: "Önceden eğitilmiş bir yapay zekâ modelinin özel bir alan için yeniden eğitilmesi.", example: "Tıp metinleri için dil modeline özel ince ayar yapıldı." },
+            { foreign: "Token", turkish: "Simge / Jeton", desc: "Yapay zekânın metinleri işlerken parçalara ayırdığı en küçük anlam veya karakter birimi.", example: "Bu istem yaklaşık 150 simgelik bir işlem hacmi kullanıyor." },
+            { foreign: "Dataset", turkish: "Veri Kümesi", desc: "Yapay zekâ modellerini eğitmek amacıyla toplanmış düzenli bilgi topluluğu.", example: "Türkçe dil modellerinin başarısı zengin veri kümelerine bağlıdır." },
+            { foreign: "Bias", turkish: "Ön Yargı / Yanlılık", desc: "Eğitim verilerindeki eksiklikler nedeniyle yapay zekânın taraflı sonuçlar üretmesi.", example: "Veri kümesindeki yanlılık giderilerek daha adil sonuçlar elde edildi." },
+            { foreign: "Output", turkish: "Çıktı", desc: "Yapay zekânın verilen isteme karşılık ürettiği metin, görsel veya ses sonucu.", example: "Aldığımız çıktıyı dil bilgisi kuralları açısından gözden geçirdik." },
+            { foreign: "Input", turkish: "Girdi", desc: "İşlenmek üzere sisteme veya yapay zekâya aktarılan her türlü veri.", example: "Sisteme ne kadar temiz girdi sağlarsak sonuç o kadar tutarlı olur." },
+            { foreign: "Feedback", turkish: "Geri Bildirim", desc: "Üretilen yanıtın kalitesini artırmak için modele sunulan değerlendirme.", example: "Kullanıcı geri bildirimleri sayesinde yapay zekâ hatalarını düzeltti." },
+            { foreign: "Generate", turkish: "Üretmek / Oluşturmak", desc: "Yapay zekânın mevcut verilerden yeni bir içerik ortaya çıkarması.", example: "Bu araç saniyeler içinde özgün özetler üretebiliyor." },
+            { foreign: "Context", turkish: "Bağlam", desc: "Bir sözcüğün veya konuşmanın içinde geçtiği durum, konu bütünlüğü.", example: "Yapay zekâ önceki mesajları hatırlayarak bağlamı korumayı başardı." },
+            { foreign: "Algorithm", turkish: "Algoritma / Çözüm Yolu", desc: "Bir sorunu çözmek veya amaca ulaşmak için izlenen mantıksal adımlar dizisi.", example: "Arama motorları sonuçları belirli bir algoritmaya göre sıralar." },
+            { foreign: "Deep Learning", turkish: "Derin Öğrenme", desc: "İnsan beynindeki sinir ağlarını taklit eden çok katmanlı yapay zekâ yöntemi.", example: "Ses ve görüntü tanıma sistemleri derin öğrenme ile çalışır." },
+            { foreign: "Machine Learning", turkish: "Makine Öğrenmesi", desc: "Bilgisayarların açıkça programlanmadan verilerden örüntü çıkararak öğrenmesi.", example: "E-posta kutumuzdaki istenmeyen iletiler makine öğrenmesiyle ayıklanır." },
+            { foreign: "Benchmark", turkish: "Kıyaslama Ölçütü", desc: "Farklı yapay zekâ modellerinin başarısını ölçmek için kullanılan standart test.", example: "Yeni Türkçe dil modeli tüm kıyaslama ölçütlerinde birinci oldu." },
+            { foreign: "Latency", turkish: "Gecikme Süresi", desc: "İstem gönderildikten sonra yapay zekânın yanıt vermeye başlamasına kadar geçen süre.", example: "Sunucu iyileştirmeleri sayesinde gecikme süresi milisaniyelere indi." },
+            { foreign: "Open Source", turkish: "Açık Kaynak", desc: "Kodları herkesin incelemesine, geliştirmesine ve kullanımına açık olan yazılım.", example: "Açık kaynaklı Türkçe dil modelleri araştırmacılara büyük katkı sağlıyor." },
+            { foreign: "Cloud", turkish: "Bulut Bilişim", desc: "Verilerin ve yazılımların internet üzerindeki uzak sunucularda barındırılması.", example: "Tüm ders notlarımızı güvenle bulut ortamında saklıyoruz." },
+            { foreign: "Cache", turkish: "Ön Bellek", desc: "Sık kullanılan verilere hızlı erişim sağlamak için ayrılan geçici bellek alanı.", example: "Tarayıcı ön belleğini temizleyince sayfa çok daha hızlı açıldı." },
+            { foreign: "Interface", turkish: "Arayüz", desc: "Kullanıcının bir yazılım veya yapay zekâ sistemiyle etkileşim kurduğu ekran.", example: "Uygulamanın sade arayüzü akıllı tahtada kolay kullanım sağlıyor." }
+        ];
+
+        function renderTermsCards() {
+            const query = document.getElementById('terms-search').value.toLowerCase().trim();
+            const filtered = AI_TERMS.filter(t => 
+                t.foreign.toLowerCase().includes(query) || 
+                t.turkish.toLowerCase().includes(query) ||
+                t.desc.toLowerCase().includes(query)
+            );
+
+            const grid = document.getElementById('terms-grid');
+            grid.innerHTML = filtered.map((t, i) => `
+                <div class="perspective-1000 h-64 cursor-pointer group" onclick="this.querySelector('.flip-inner').classList.toggle('rotate-y-180'); SoundFX.click();">
+                    <div class="flip-inner relative w-full h-full transform-style-3d">
+                        <!-- ÖN YÜZ: Yabancı Terim -->
+                        <div class="backface-hidden absolute inset-0 rounded-2xl bg-gradient-to-br from-night-900 to-night-800 border-2 border-white/15 group-hover:border-accent-gold p-5 flex flex-col justify-between shadow-lg">
+                            <div class="flex justify-between items-center">
+                                <span class="text-[11px] font-extrabold uppercase px-2.5 py-1 rounded-lg bg-accent-coral/20 text-accent-coral">Yabancı Terim</span>
+                                <span class="text-xs font-bold text-slate-400">#${i + 1}</span>
+                            </div>
+                            <div class="text-center my-auto">
+                                <h3 class="text-2xl sm:text-3xl font-black text-white tracking-tight">${t.foreign}</h3>
+                            </div>
+                            <div class="text-center text-xs font-bold text-accent-gold group-hover:translate-x-1 transition">
+                                🔄 Türkçe Karşılığı İçin Dokun
+                            </div>
+                        </div>
+
+                        <!-- ARKA YÜZ: Türkçe Karşılık -->
+                        <div class="backface-hidden rotate-y-180 absolute inset-0 rounded-2xl bg-gradient-to-br from-teal-950 to-night-900 border-2 border-accent-turquoise p-5 flex flex-col justify-between shadow-xl">
+                            <div>
+                                <div class="text-[11px] font-extrabold uppercase text-accent-turquoise mb-1">Duru Türkçe Karşılığı:</div>
+                                <h4 class="text-xl sm:text-2xl font-black text-white mb-2">${t.turkish}</h4>
+                                <p class="text-xs text-slate-200 leading-relaxed mb-2">${t.desc}</p>
+                            </div>
+                            <div class="bg-night-950/70 p-2.5 rounded-xl border border-accent-turquoise/20 text-[11px] text-teal-200 italic">
+                                "${t.example}"
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function switchTermsSubMode(mode) {
+            SoundFX.click();
+            if (mode === 'cards') {
+                document.getElementById('terms-cards-view').classList.remove('hidden');
+                document.getElementById('terms-match-view').classList.add('hidden');
+                document.getElementById('btn-terms-cards').className = "px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base bg-accent-gold text-night-950 shadow-lg transition";
+                document.getElementById('btn-terms-match').className = "px-5 py-3 rounded-xl font-bold text-sm sm:text-base bg-night-800 hover:bg-night-700 text-white border border-white/15 transition";
+                clearInterval(matchTimerInterval);
+            } else {
+                document.getElementById('terms-cards-view').classList.add('hidden');
+                document.getElementById('terms-match-view').classList.remove('hidden');
+                document.getElementById('btn-terms-match').className = "px-5 py-3 rounded-xl font-extrabold text-sm sm:text-base bg-accent-turquoise text-night-950 shadow-lg transition";
+                document.getElementById('btn-terms-cards').className = "px-5 py-3 rounded-xl font-bold text-sm sm:text-base bg-night-800 hover:bg-night-700 text-white border border-white/15 transition";
+                initMatchGame();
+            }
+        }
+
+        /* --- HIZLI EŞLEŞTİRME OYUNU --- */
+        let matchSelectedLeft = null;
+        let matchSelectedRight = null;
+        let matchedPairs = 0;
+        let matchSeconds = 0;
+        let matchTimerInterval = null;
+
+        function initMatchGame() {
+            clearInterval(matchTimerInterval);
+            matchSelectedLeft = null;
+            matchSelectedRight = null;
+            matchedPairs = 0;
+            matchSeconds = 0;
+
+            document.getElementById('match-count').textContent = '0 / 6';
+            document.getElementById('match-timer').textContent = '00:00';
+            document.getElementById('match-win-banner').classList.add('hidden');
+
+            const sample = [...AI_TERMS].sort(() => Math.random() - 0.5).slice(0, 6);
+            const leftItems = [...sample].sort(() => Math.random() - 0.5);
+            const rightItems = [...sample].sort(() => Math.random() - 0.5);
+
+            document.getElementById('match-left-col').innerHTML = leftItems.map(item => `
+                <button onclick="selectMatchItem('left', '${item.foreign}', this)" data-key="${item.foreign}" class="match-left-btn w-full p-4 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 font-extrabold text-base sm:text-lg text-white transition">
+                    ${item.foreign}
+                </button>
+            `).join('');
+
+            document.getElementById('match-right-col').innerHTML = rightItems.map(item => `
+                <button onclick="selectMatchItem('right', '${item.foreign}', this)" data-key="${item.foreign}" class="match-right-btn w-full p-4 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 font-extrabold text-base sm:text-lg text-accent-turquoise transition">
+                    ${item.turkish}
+                </button>
+            `).join('');
+
+            matchTimerInterval = setInterval(() => {
+                matchSeconds++;
+                const mins = String(Math.floor(matchSeconds / 60)).padStart(2, '0');
+                const secs = String(matchSeconds % 60).padStart(2, '0');
+                document.getElementById('match-timer').textContent = `${mins}:${secs}`;
+            }, 1000);
+        }
+
+        function selectMatchItem(side, key, btn) {
+            if (btn.disabled) return;
+            SoundFX.click();
+
+            if (side === 'left') {
+                document.querySelectorAll('.match-left-btn').forEach(b => {
+                    if (!b.disabled) b.className = "match-left-btn w-full p-4 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 font-extrabold text-base sm:text-lg text-white transition";
+                });
+                btn.className = "match-left-btn w-full p-4 rounded-2xl bg-accent-gold/25 border-2 border-accent-gold font-extrabold text-base sm:text-lg text-accent-gold scale-105 transition";
+                matchSelectedLeft = { key, btn };
+            } else {
+                document.querySelectorAll('.match-right-btn').forEach(b => {
+                    if (!b.disabled) b.className = "match-right-btn w-full p-4 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 font-extrabold text-base sm:text-lg text-accent-turquoise transition";
+                });
+                btn.className = "match-right-btn w-full p-4 rounded-2xl bg-accent-gold/25 border-2 border-accent-gold font-extrabold text-base sm:text-lg text-accent-gold scale-105 transition";
+                matchSelectedRight = { key, btn };
+            }
+
+            if (matchSelectedLeft && matchSelectedRight) {
+                if (matchSelectedLeft.key === matchSelectedRight.key) {
+                    // Doğru Eşleşme!
+                    SoundFX.correct();
+                    [matchSelectedLeft.btn, matchSelectedRight.btn].forEach(el => {
+                        el.disabled = true;
+                        el.className = "w-full p-4 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 font-extrabold text-base sm:text-lg text-emerald-300 opacity-75 cursor-default";
+                    });
+                    matchedPairs++;
+                    document.getElementById('match-count').textContent = `${matchedPairs} / 6`;
+
+                    if (matchedPairs === 6) {
+                        clearInterval(matchTimerInterval);
+                        SoundFX.applause();
+                        document.getElementById('match-win-text').textContent = `🎉 Harika! 6 terimi ${matchSeconds} saniyede doğru eşleştirdiniz!`;
+                        document.getElementById('match-win-banner').classList.remove('hidden');
+                    }
+                } else {
+                    // Yanlış Eşleşme
+                    SoundFX.wrong();
+                    const lBtn = matchSelectedLeft.btn;
+                    const rBtn = matchSelectedRight.btn;
+                    lBtn.classList.add('border-accent-coral', 'bg-accent-coral/20');
+                    rBtn.classList.add('border-accent-coral', 'bg-accent-coral/20');
+                    setTimeout(() => {
+                        if (!lBtn.disabled) lBtn.className = "match-left-btn w-full p-4 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 font-extrabold text-base sm:text-lg text-white transition";
+                        if (!rBtn.disabled) rBtn.className = "match-right-btn w-full p-4 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 font-extrabold text-base sm:text-lg text-accent-turquoise transition";
+                    }, 500);
+                }
+                matchSelectedLeft = null;
+                matchSelectedRight = null;
+            }
+        }
+
+        /* =========================================================================
+           6. BÖLÜM 4 VERİSİ & MANTIĞI: SINIF İÇİ BİLGİ YARIŞMASI (20 SORU)
+           ========================================================================= */
+        const QUIZ_QUESTIONS = [
+            {
+                topic: "Yapay Zekâ ve Türkçe Terimler",
+                format: "Çoktan Seçmeli",
+                q: "Yapay zekâ sistemlerine bir görevi yerine getirmesi için verilen yazılı veya sözlü yönergelerin duru Türkçe karşılığı nedir?",
+                options: ["İstem", "Sanrı", "Ön Bellek", "Arayüz"],
+                correct: 0,
+                exp: "'Prompt' teriminin bilişim Türkçesindeki karşılığı 'İstem'dir."
+            },
+            {
+                topic: "TDK Yazım Kuralları",
+                format: "Çoktan Seçmeli",
+                q: "Aşağıdaki cümlelerin hangisinde 'de / da' nın yazımıyla ilgili bir yanlışlık yapılmıştır?",
+                options: [
+                    "Yapay zekâ araçları da Türkçenin kurallarına uymalıdır.",
+                    "Bu uygulamada 20 farklı terim yer alıyor.",
+                    "Sen de istemini daha açık bir dille yazabilirsin.",
+                    "Türkçeyi doğru kullanmak hepimizin sorumluluğudur da."
+                ],
+                correct: 3,
+                exp: "D seçeneğinde cümle sonunda gereksiz ve anlamı bozan bir 'da' bağlacı kullanılmıştır. Diğer seçeneklerdeki yazımlar doğrudur."
+            },
+            {
+                topic: "Yapay Zekâ Okuryazarlığı",
+                format: "Doğru / Yanlış",
+                q: "Yapay zekânın gerçekte olmayan bir tarihi olayı veya kaynağı varmış gibi uydurmasına 'Halüsinasyon (Sanrı)' denir.",
+                options: ["Doğru", "Yanlış"],
+                correct: 0,
+                exp: "Doğrudur. Yapay zekâ modelleri bilmedikleri konularda tutarlı görünen ancak gerçek dışı bilgiler (sanrı) üretebilirler."
+            },
+            {
+                topic: "TDK Yazım Kuralları",
+                format: "Çoktan Seçmeli",
+                q: "Aşağıdaki birleşik kelimelerden hangisinin yazımı TDK Yazım Kılavuzu'na göre DOĞRUDUR?",
+                options: ["yapay zekâ", "yapayzeka", "yapay-zekâ", "yapay zeka'"],
+                correct: 0,
+                exp: "TDK'ye göre 'yapay zekâ' ayrı yazılır ve 'zekâ' sözcüğündeki 'a' üzerinde düzeltme işareti (^) bulunur."
+            },
+            {
+                topic: "Doğru İstem Yazımı",
+                format: "Çoktan Seçmeli",
+                q: "Yapay zekâdan nitelikli bir yanıt almak için aşağıdaki istemlerden hangisi en uygundur?",
+                options: [
+                    "7. sınıf öğrencileri için fotosentezi 5 maddede, sade bir Türkçeyle açıkla.",
+                    "fotosentez nedir explain et çok uzun olmasın",
+                    "bana fotosentezle ilgili bi şeyler yaz",
+                    "fotosentez summary please"
+                ],
+                correct: 0,
+                exp: "Hedef kitle (7. sınıf), biçim (5 madde), üslup (sade Türkçe) ve görev (açıkla) açıkça belirtildiği için en doğru istem A seçeneğidir."
+            },
+            {
+                topic: "TDK Yazım Kuralları",
+                format: "Çoktan Seçmeli",
+                q: "Aşağıdaki cümlelerin hangisinde 'ki' nin yazımı YANLIŞTIR?",
+                options: [
+                    "İstemini öyle açık yaz ki yapay zekâ yanılmasın.",
+                    "Ekrandaki metni dikkatlice inceledik.",
+                    "Biliyoruzki dilimiz kültürümüzün taşıyıcısıdır.",
+                    "Seninki diğer istemden daha anlaşılır olmuş."
+                ],
+                correct: 2,
+                exp: "'Biliyoruz ki' ifadesinde fiilden sonra gelen 'ki' bağlaçtır ve ayrı yazılmalıdır."
+            },
+            {
+                topic: "Bilişim Türkçesi",
+                format: "Çoktan Seçmeli",
+                q: "Yapay zekâda 'Dataset' teriminin Türkçe karşılığı aşağıdakilerden hangisidir?",
+                options: ["Veri Kümesi", "Gecikme Süresi", "Açık Kaynak", "İnce Ayar"],
+                correct: 0,
+                exp: "Modelleri eğitmek için kullanılan düzenli bilgi topluluğuna 'Veri Kümesi' (Dataset) denir."
+            },
+            {
+                topic: "Anlatım Bozuklukları",
+                format: "Çoktan Seçmeli",
+                q: "Yapay zekânın ürettiği 'Bu konu hakkında senin için buradayım.' cümlesindeki temel sorun nedir?",
+                options: [
+                    "İngilizce bir kalıbın Türkçeye birebir çevrilmesi (çeviri kokan Türkçe)",
+                    "Özne-yüklem uyumsuzluğu",
+                    "Zarf tümleci eksikliği",
+                    "Soru ekinin yanlış yazımı"
+                ],
+                correct: 0,
+                exp: "'I am here for you' kalıbının birebir çevirisi yerine 'yardıma hazırım' gibi doğal Türkçe ifadeler kullanılmalıdır."
+            },
+            {
+                topic: "TDK Yazım Kuralları",
+                format: "Doğru / Yanlış",
+                q: "TDK Yazım Kılavuzu'na göre 'şey' sözcüğü her zaman kendisinden önceki kelimeden ayrı yazılır (her şey, bir şey).",
+                options: ["Doğru", "Yanlış"],
+                correct: 0,
+                exp: "Doğrudur. 'Şey' belgisiz zamiri istisnasız her zaman ayrı yazılır."
+            },
+            {
+                topic: "Bilişim Türkçesi",
+                format: "Çoktan Seçmeli",
+                q: "Kullanıcının bir yazılım veya yapay zekâ sistemiyle etkileşim kurduğu ekrana Türkçe ne ad verilir?",
+                options: ["Arayüz", "Çıktı", "Simge", "Yanlılık"],
+                correct: 0,
+                exp: "'Interface' teriminin Türkçe karşılığı 'Arayüz'dür."
+            },
+            {
+                topic: "TDK Yazım Kuralları",
+                format: "Çoktan Seçmeli",
+                q: "Aşağıdaki yardımcı eylemle kurulan birleşik fiillerden hangisinin yazımı YANLIŞTIR?",
+                options: ["fark etmek", "terk etmek", "arz etmek", "kayıt etmek"],
+                correct: 3,
+                exp: "'Kayıt' kelimesi 'etmek' fiiliyle birleşirken ünlü düşmesine uğrar ve bitişik yazılır: 'kaydetmek'."
+            },
+            {
+                topic: "Yapay Zekâ ve Dil",
+                format: "Çoktan Seçmeli",
+                q: "Eğitim verilerindeki eksiklikler nedeniyle yapay zekânın taraflı yanıtlar üretmesine ne denir?",
+                options: ["Ön Yargı / Yanlılık (Bias)", "İnce Ayar (Fine-tuning)", "Bulut Bilişim (Cloud)", "Ön Bellek (Cache)"],
+                correct: 0,
+                exp: "'Bias' kavramı yapay zekâ etiği ve dilinde 'Ön Yargı / Yanlılık' olarak adlandırılır."
+            },
+            {
+                topic: "Anlatım Bozuklukları",
+                format: "Çoktan Seçmeli",
+                q: "'Yapay zekâ teknolojisi her geçen gün hızla ilerleyerek gelişiyor.' cümlesindeki anlatım bozukluğunun nedeni nedir?",
+                options: [
+                    "Gereksiz eş anlamlı sözcüklerin bir arada kullanılması",
+                    "Tamlama yanlışlığı",
+                    "Noktalama eksikliği",
+                    "Kişi zamiri eksikliği"
+                ],
+                correct: 0,
+                exp: "'İlerleyerek' ve 'gelişiyor' sözcükleri aynı anlamı taşıdığı için biri gereksizdir."
+            },
+            {
+                topic: "TDK Yazım Kuralları",
+                format: "Doğru / Yanlış",
+                q: "Büyük harflerle yapılan kısaltmalara getirilen eklerde kısaltmanın son harfinin okunuşu esas alınır (örneğin: TDK'ye, YKS'ye).",
+                options: ["Doğru", "Yanlış"],
+                correct: 0,
+                exp: "Doğrudur. TDK'ye (Te-De-Ke'ye) şeklinde okunuşa göre ek getirilir; 'TDK'ya' yanlıştır."
+            },
+            {
+                topic: "Bilişim Türkçesi",
+                format: "Çoktan Seçmeli",
+                q: "Yapay zekânın metinleri işlerken parçalara ayırdığı en küçük birim olan 'Token'ın Türkçe karşılığı nedir?",
+                options: ["Simge / Jeton", "Algoritma", "Bağlam", "Girdi"],
+                correct: 0,
+                exp: "'Token' terimi bilişim Türkçesinde 'Simge' veya 'Jeton' olarak karşılanır."
+            },
+            {
+                topic: "Plaza Dili Yerine Türkçe",
+                format: "Çoktan Seçmeli",
+                q: "'Projenin deadline'ını erteledik.' cümlesindeki yabancı sözcüğün en doğru Türkçe karşılığı hangisidir?",
+                options: ["Teslim tarihi", "Geri bildirim", "Ön izleme", "Çalışma taslağı"],
+                correct: 0,
+                exp: "'Deadline' yerine Türkçede 'teslim tarihi' veya 'son teslim günü' kullanılır."
+            },
+            {
+                topic: "Doğru İstem Yazımı",
+                format: "Doğru / Yanlış",
+                q: "Yapay zekâya bir rol vermek (örneğin: 'Bir edebiyat öğretmeni gibi davran') vereceği cevabın kalitesini ve üslubunu olumlu etkiler.",
+                options: ["Doğru", "Yanlış"],
+                correct: 0,
+                exp: "Doğrudur. Rol ve bağlam tanımlamak yapay zekânın doğru üslup ve düzeyde yanıt üretmesini sağlar."
+            },
+            {
+                topic: "TDK Yazım Kuralları",
+                format: "Çoktan Seçmeli",
+                q: "Aşağıdaki cümlelerin hangisinde soru ekinin yazımı YANLIŞTIR?",
+                options: [
+                    "Bu metni yapay zekâ mı yazdı?",
+                    "Türkçe karşılıklarını öğrendin mi?",
+                    "İstemini kontrol ettinmi?",
+                    "Yarınki yarışmaya katılıyor musun?"
+                ],
+                correct: 2,
+                exp: "Soru eki 'mı/mi/mu/mü' kendisinden önceki kelimeden her zaman ayrı yazılır: 'ettin mi?'"
+            },
+            {
+                topic: "Bilişim Türkçesi",
+                format: "Çoktan Seçmeli",
+                q: "Önceden eğitilmiş bir yapay zekâ modelinin belirli bir alana özel olarak yeniden eğitilmesine ne denir?",
+                options: ["İnce Ayar (Fine-tuning)", "Sanrı (Hallucination)", "Çıktı (Output)", "Gecikme (Latency)"],
+                correct: 0,
+                exp: "'Fine-tuning' işleminin Türkçe karşılığı 'İnce Ayar'dır."
+            },
+            {
+                topic: "Dil Bilinci",
+                format: "Çoktan Seçmeli",
+                q: "Yapay zekâ çağında Türkçeyi doğru ve zengin kullanmanın en büyük faydası aşağıdakilerden hangisidir?",
+                options: [
+                    "Türkçe yapay zekâ modellerinin daha nitelikli veriyle gelişmesini sağlamak",
+                    "İngilizce kelimelerin sayısını artırmak",
+                    "Noktalama işaretlerini tamamen ortadan kaldırmak",
+                    "Yapay zekâyı yalnızca tek kelimelik komutlarla sınırlamak"
+                ],
+                correct: 0,
+                exp: "Yapay zekâ modellerini besleyen en önemli kaynak kullanıcıların ürettiği dildir. Doğru Türkçe, Türkçe yapay zekânın geleceğini güçlendirir."
+            }
+        ];
+
+        let quizState = {
+            teamA: "Türkçe Muhafızları",
+            teamB: "Dil Elçileri",
+            scoreA: 0,
+            scoreB: 0,
+            turn: 'A',
+            qIndex: 0,
+            timeLeft: 30,
+            timer: null,
+            answered: false
+        };
+
+        function startClassQuiz() {
+            SoundFX.init();
+            SoundFX.click();
+            quizState.teamA = document.getElementById('quiz-teamA-input').value.trim() || "1. Takım";
+            quizState.teamB = document.getElementById('quiz-teamB-input').value.trim() || "2. Takım";
+            quizState.scoreA = 0;
+            quizState.scoreB = 0;
+            quizState.turn = 'A';
+            quizState.qIndex = 0;
+
+            document.getElementById('quiz-name-A').textContent = quizState.teamA;
+            document.getElementById('quiz-name-B').textContent = quizState.teamB;
+            document.getElementById('quiz-score-A').textContent = '0';
+            document.getElementById('quiz-score-B').textContent = '0';
+
+            document.getElementById('quiz-setup-view').classList.add('hidden');
+            document.getElementById('quiz-winner-view').classList.add('hidden');
+            document.getElementById('quiz-play-view').classList.remove('hidden');
+
+            renderQuizQuestion();
+        }
+
+        function renderQuizQuestion() {
+            quizState.answered = false;
+            quizState.timeLeft = 30;
+            const q = QUIZ_QUESTIONS[quizState.qIndex];
+
+            // Takım sırası vurgusu
+            const pA = document.getElementById('quiz-panel-A');
+            const pB = document.getElementById('quiz-panel-B');
+            const banner = document.getElementById('quiz-turn-banner');
+
+            if (quizState.turn === 'A') {
+                pA.className = "p-4 sm:p-5 rounded-2xl bg-night-900 border-2 border-accent-turquoise flex flex-col sm:flex-row items-center justify-between transition-all shadow-xl shadow-accent-turquoise/20 scale-105";
+                pB.className = "p-4 sm:p-5 rounded-2xl bg-night-900/50 border-2 border-white/10 flex flex-col sm:flex-row items-center justify-between transition-all opacity-70";
+                banner.className = "inline-block px-5 py-1.5 rounded-full bg-accent-turquoise text-night-950 font-extrabold text-sm sm:text-base shadow-md";
+                banner.textContent = `🎯 Soru Sırası: ${quizState.teamA}`;
+            } else {
+                pB.className = "p-4 sm:p-5 rounded-2xl bg-night-900 border-2 border-accent-gold flex flex-col sm:flex-row items-center justify-between transition-all shadow-xl shadow-accent-gold/20 scale-105";
+                pA.className = "p-4 sm:p-5 rounded-2xl bg-night-900/50 border-2 border-white/10 flex flex-col sm:flex-row items-center justify-between transition-all opacity-70";
+                banner.className = "inline-block px-5 py-1.5 rounded-full bg-accent-gold text-night-950 font-extrabold text-sm sm:text-base shadow-md";
+                banner.textContent = `🎯 Soru Sırası: ${quizState.teamB}`;
+            }
+
+            document.getElementById('quiz-q-counter').textContent = `Soru ${quizState.qIndex + 1} / ${QUIZ_QUESTIONS.length}`;
+            document.getElementById('quiz-topic-badge').textContent = q.topic;
+            document.getElementById('quiz-format-badge').textContent = q.format;
+            document.getElementById('quiz-question-text').textContent = q.q;
+            document.getElementById('quiz-explanation-box').classList.add('hidden');
+
+            const optsCont = document.getElementById('quiz-options-container');
+            optsCont.innerHTML = q.options.map((opt, idx) => `
+                <button onclick="answerQuizQuestion(${idx}, this)" class="quiz-ans-btn p-4 sm:p-5 rounded-2xl bg-night-800 hover:bg-night-700 border-2 border-white/15 text-left font-bold text-base sm:text-xl text-white transition flex items-center gap-3.5">
+                    <span class="w-9 h-9 rounded-xl bg-night-950 text-accent-turquoise font-black flex items-center justify-center shrink-0">${String.fromCharCode(65 + idx)}</span>
+                    <span>${opt}</span>
+                </button>
+            `).join('');
+
+            // Zamanlayıcıyı başlat
+            clearInterval(quizState.timer);
+            const timerCircle = document.getElementById('quiz-timer-circle');
+            timerCircle.classList.remove('timer-danger');
+            document.getElementById('quiz-timer-text').textContent = quizState.timeLeft;
+
+            quizState.timer = setInterval(() => {
+                quizState.timeLeft--;
+                document.getElementById('quiz-timer-text').textContent = quizState.timeLeft;
+                if (quizState.timeLeft <= 8 && quizState.timeLeft > 0) {
+                    timerCircle.classList.add('timer-danger');
+                    SoundFX.tick();
+                }
+                if (quizState.timeLeft <= 0) {
+                    clearInterval(quizState.timer);
+                    handleQuizTimeout();
+                }
+            }, 1000);
+        }
+
+        function answerQuizQuestion(selectedIdx, btn) {
+            if (quizState.answered) return;
+            quizState.answered = true;
+            clearInterval(quizState.timer);
+
+            const q = QUIZ_QUESTIONS[quizState.qIndex];
+            const isCorrect = selectedIdx === q.correct;
+            const buttons = document.querySelectorAll('.quiz-ans-btn');
+            buttons.forEach(b => b.disabled = true);
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            const resHead = document.getElementById('quiz-result-heading');
+            const expText = document.getElementById('quiz-explanation-text');
+
+            expBox.classList.remove('hidden');
+            expText.textContent = q.exp;
+
+            if (isCorrect) {
+                SoundFX.correct();
+                if (quizState.turn === 'A') {
+                    quizState.scoreA += 10;
+                    document.getElementById('quiz-score-A').textContent = quizState.scoreA;
+                } else {
+                    quizState.scoreB += 10;
+                    document.getElementById('quiz-score-B').textContent = quizState.scoreB;
+                }
+                btn.className = "quiz-ans-btn p-4 sm:p-5 rounded-2xl bg-emerald-500/25 border-2 border-emerald-400 text-left font-extrabold text-base sm:text-xl text-emerald-200 flex items-center gap-3.5";
+                expBox.className = "mt-6 p-5 rounded-2xl border-2 border-emerald-400/50 bg-emerald-950/40 animate-view";
+                resHead.textContent = `✅ Doğru Cevap! (+10 Puan)`;
+                resHead.className = "font-extrabold text-lg mb-1 text-emerald-300";
+            } else {
+                SoundFX.wrong();
+                btn.className = "quiz-ans-btn p-4 sm:p-5 rounded-2xl bg-accent-coral/25 border-2 border-accent-coral text-left font-bold text-base sm:text-xl text-rose-200 flex items-center gap-3.5";
+                buttons[q.correct].className = "quiz-ans-btn p-4 sm:p-5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-left font-extrabold text-base sm:text-xl text-emerald-200 flex items-center gap-3.5";
+                expBox.className = "mt-6 p-5 rounded-2xl border-2 border-accent-coral/50 bg-rose-950/40 animate-view";
+                resHead.textContent = `❌ Yanlış Cevap! Doğrusu: ${q.options[q.correct]}`;
+                resHead.className = "font-extrabold text-lg mb-1 text-accent-coral";
+            }
+
+            document.getElementById('btn-quiz-next').textContent = quizState.qIndex === QUIZ_QUESTIONS.length - 1 ? "Kazananı Açıkla 🏆" : "Sonraki Soru →";
+        }
+
+        function handleQuizTimeout() {
+            if (quizState.answered) return;
+            quizState.answered = true;
+            SoundFX.wrong();
+
+            const q = QUIZ_QUESTIONS[quizState.qIndex];
+            const buttons = document.querySelectorAll('.quiz-ans-btn');
+            buttons.forEach(b => b.disabled = true);
+            buttons[q.correct].className = "quiz-ans-btn p-4 sm:p-5 rounded-2xl bg-emerald-500/20 border-2 border-emerald-400 text-left font-extrabold text-base sm:text-xl text-emerald-200 flex items-center gap-3.5";
+
+            const expBox = document.getElementById('quiz-explanation-box');
+            expBox.classList.remove('hidden');
+            expBox.className = "mt-6 p-5 rounded-2xl border-2 border-accent-gold/50 bg-amber-950/40 animate-view";
+            document.getElementById('quiz-result-heading').textContent = `⏱️ Süre Doldu! Doğru Cevap: ${q.options[q.correct]}`;
+            document.getElementById('quiz-result-heading').className = "font-extrabold text-lg mb-1 text-accent-gold";
+            document.getElementById('quiz-explanation-text').textContent = q.exp;
+        }
+
+        function nextQuizQuestion() {
+            SoundFX.click();
+            if (quizState.qIndex < QUIZ_QUESTIONS.length - 1) {
+                quizState.qIndex++;
+                quizState.turn = quizState.turn === 'A' ? 'B' : 'A';
+                renderQuizQuestion();
+            } else {
+                SoundFX.applause();
+                document.getElementById('quiz-play-view').classList.add('hidden');
+                document.getElementById('quiz-winner-view').classList.remove('hidden');
+
+                document.getElementById('final-quiz-nameA').textContent = quizState.teamA;
+                document.getElementById('final-quiz-nameB').textContent = quizState.teamB;
+                document.getElementById('final-quiz-scoreA').textContent = quizState.scoreA;
+                document.getElementById('final-quiz-scoreB').textContent = quizState.scoreB;
+
+                const titleEl = document.getElementById('quiz-winner-title');
+                if (quizState.scoreA > quizState.scoreB) {
+                    titleEl.textContent = `🎉 Şampiyon: ${quizState.teamA}!`;
+                } else if (quizState.scoreB > quizState.scoreA) {
+                    titleEl.textContent = `🎉 Şampiyon: ${quizState.teamB}!`;
+                } else {
+                    titleEl.textContent = `🤝 Skor Berabere! Dostluk Kazandı!`;
+                }
+            }
+        }
+
+        function resetQuizToSetup() {
+            SoundFX.click();
+            clearInterval(quizState.timer);
+            document.getElementById('quiz-winner-view').classList.add('hidden');
+            document.getElementById('quiz-play-view').classList.add('hidden');
+            document.getElementById('quiz-setup-view').classList.remove('hidden');
+        }
+
+        /* =========================================================================
+           7. SAYFA YÜKLENDİĞİNDE BAŞLATMA
+           ========================================================================= */
+        window.addEventListener('DOMContentLoaded', () => {
+            initPromptWorkshop();
+            initHuntGame();
+            renderTermsCards();
+        });
+    </script>
+</body>
+</html>
